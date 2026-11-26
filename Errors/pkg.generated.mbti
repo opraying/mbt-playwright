@@ -1,0 +1,23 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/playwright/Errors"
+
+// Values
+
+// Errors
+pub(all) suberror PlaywrightError {
+  Timeout(message~ : String)
+  Closed(message~ : String)
+  Navigation(message~ : String, url~ : String?)
+  Failure(name~ : String, message~ : String)
+}
+pub fn PlaywrightError::from_name(String, String) -> Self
+pub fn PlaywrightError::message(Self) -> String
+pub fn PlaywrightError::output(Self, &Logger) -> Unit
+pub fn PlaywrightError::to_string(Self) -> String
+pub impl Show for PlaywrightError
+
+// Types and methods
+
+// Type aliases
+
+// Traits

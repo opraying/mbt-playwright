@@ -1,0 +1,20 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/playwright/internal/ffi"
+
+// Values
+pub fn ffi_undefined() -> Js
+
+pub fn is_null(Js) -> Bool
+
+pub fn[A] js(A) -> Js
+
+// Errors
+
+// Types and methods
+#external
+pub type Js
+pub fn[A] Js::cast(Self) -> A
+
+// Type aliases
+
+// Traits

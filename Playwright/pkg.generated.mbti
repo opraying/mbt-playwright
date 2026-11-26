@@ -1,0 +1,239 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "opraying/playwright/Playwright"
+
+import {
+  "opraying/effect/Effect",
+  "opraying/playwright/Errors",
+  "opraying/playwright/Model",
+}
+
+// Values
+pub fn[E, R : HasBrowser] browser() -> @Effect.Effect[Browser, E, R]
+
+pub fn[E, R : HasBrowserContext] browser_context() -> @Effect.Effect[BrowserContext, E, R]
+
+pub fn chromium() -> BrowserType
+
+pub fn firefox() -> BrowserType
+
+pub fn webkit() -> BrowserType
+
+// Errors
+
+// Types and methods
+#external
+pub type Browser
+pub fn[R] Browser::close(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn Browser::engine(Self) -> BrowserType
+pub fn Browser::is_connected(Self) -> Bool
+pub fn[RIn] Browser::layer(BrowserType, options? : @Model.LaunchOptions) -> @Effect.Layer[@Effect.Provided[Self], @Errors.PlaywrightError, RIn]
+pub fn[R] Browser::new_context(Self, options? : @Model.ContextOptions) -> @Effect.Effect[BrowserContext, @Errors.PlaywrightError, R]
+pub fn[R : @Effect.HasScope] Browser::new_context_scoped(Self, options? : @Model.ContextOptions) -> @Effect.Effect[BrowserContext, @Errors.PlaywrightError, R]
+pub fn[R] Browser::new_page(Self, options? : @Model.ContextOptions) -> @Effect.Effect[Page, @Errors.PlaywrightError, R]
+pub fn[R : @Effect.HasScope] Browser::new_page_scoped(Self, options? : @Model.ContextOptions) -> @Effect.Effect[Page, @Errors.PlaywrightError, R]
+pub fn Browser::service_id() -> String
+pub fn Browser::version(Self) -> String
+pub impl @Effect.ServiceTag for Browser
+
+#external
+pub type BrowserContext
+pub fn BrowserContext::browser(Self) -> Browser?
+pub fn[R] BrowserContext::close(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[RIn : HasBrowser] BrowserContext::layer(options? : @Model.ContextOptions) -> @Effect.Layer[@Effect.Provided[Self], @Errors.PlaywrightError, RIn]
+pub fn[R] BrowserContext::new_page(Self) -> @Effect.Effect[Page, @Errors.PlaywrightError, R]
+pub fn[R : @Effect.HasScope] BrowserContext::new_page_scoped(Self) -> @Effect.Effect[Page, @Errors.PlaywrightError, R]
+pub fn BrowserContext::service_id() -> String
+pub fn[R] BrowserContext::set_geolocation(Self, @Model.Geolocation) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] BrowserContext::set_offline(Self, Bool) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn BrowserContext::tracing(Self) -> Tracing
+pub impl @Effect.ServiceTag for BrowserContext
+
+#external
+pub type BrowserType
+pub fn[R] BrowserType::connect_over_cdp(Self, String, options? : @Model.ConnectOptions) -> @Effect.Effect[Browser, @Errors.PlaywrightError, R]
+pub fn[R : @Effect.HasScope] BrowserType::connect_over_cdp_scoped(Self, String, options? : @Model.ConnectOptions) -> @Effect.Effect[Browser, @Errors.PlaywrightError, R]
+pub fn[R] BrowserType::launch(Self, options? : @Model.LaunchOptions) -> @Effect.Effect[Browser, @Errors.PlaywrightError, R]
+pub fn[R] BrowserType::launch_persistent_context(Self, String, options? : @Model.PersistentOptions) -> @Effect.Effect[BrowserContext, @Errors.PlaywrightError, R]
+pub fn[R : @Effect.HasScope] BrowserType::launch_persistent_context_scoped(Self, String, options? : @Model.PersistentOptions) -> @Effect.Effect[BrowserContext, @Errors.PlaywrightError, R]
+pub fn[R : @Effect.HasScope] BrowserType::launch_scoped(Self, options? : @Model.LaunchOptions) -> @Effect.Effect[Browser, @Errors.PlaywrightError, R]
+pub fn BrowserType::name(Self) -> String
+
+#external
+pub type Clock
+pub fn[R] Clock::fast_forward(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Clock::install(Self, options? : @Model.ClockTimeOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Clock::pause_at(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Clock::resume_clock(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Clock::run_for(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Clock::set_fixed_time(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Clock::set_system_time(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+
+#external
+pub type Dialog
+pub fn[R] Dialog::accept(Self, prompt? : String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Dialog::dismiss(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn Dialog::kind(Self) -> String
+pub fn Dialog::message(Self) -> String
+
+#external
+pub type Download
+pub fn[R] Download::cancel(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Download::path(Self) -> @Effect.Effect[String?, @Errors.PlaywrightError, R]
+pub fn Download::suggested_filename(Self) -> String
+pub fn Download::url(Self) -> String
+
+#external
+pub type FileChooser
+pub fn FileChooser::is_multiple(Self) -> Bool
+pub fn[R] FileChooser::set_file(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+
+#external
+pub type Frame
+pub fn[R] Frame::content(Self) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
+pub fn[R] Frame::evaluate_json(Self, String) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
+pub fn Frame::frame_locator(Self, String) -> FrameLocator
+pub fn Frame::get_by_label(Self, String, options? : @Model.TextOptions) -> Locator
+pub fn Frame::get_by_placeholder(Self, String, options? : @Model.TextOptions) -> Locator
+pub fn Frame::get_by_role(Self, String, options? : @Model.RoleOptions) -> Locator
+pub fn Frame::get_by_test_id(Self, String) -> Locator
+pub fn Frame::get_by_text(Self, String, options? : @Model.TextOptions) -> Locator
+pub fn[R] Frame::goto(Self, String, options? : @Model.GotoOptions) -> @Effect.Effect[Response?, @Errors.PlaywrightError, R]
+pub fn Frame::locator(Self, String) -> Locator
+pub fn Frame::name(Self) -> String
+pub fn Frame::page(Self) -> Page
+pub fn[R] Frame::title(Self) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
+pub fn Frame::url(Self) -> String
+
+#external
+pub type FrameLocator
+pub fn FrameLocator::first(Self) -> Self
+pub fn FrameLocator::frame_locator(Self, String) -> Self
+pub fn FrameLocator::get_by_role(Self, String, options? : @Model.RoleOptions) -> Locator
+pub fn FrameLocator::get_by_text(Self, String, options? : @Model.TextOptions) -> Locator
+pub fn FrameLocator::last(Self) -> Self
+pub fn FrameLocator::locator(Self, String) -> Locator
+pub fn FrameLocator::nth(Self, Int32) -> Self
+
+#external
+pub type Keyboard
+pub fn[R] Keyboard::down(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Keyboard::insert_text(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Keyboard::press(Self, String, options? : @Model.PressOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Keyboard::type_text(Self, String, options? : @Model.TypeOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Keyboard::up(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+
+#external
+pub type Locator
+pub fn[R] Locator::blur(Self, options? : @Model.TimeoutOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::check(Self, options? : @Model.CheckOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::click(Self, options? : @Model.ClickOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::count(Self) -> @Effect.Effect[Int32, @Errors.PlaywrightError, R]
+pub fn[R] Locator::dblclick(Self, options? : @Model.ClickOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::fill(Self, String, options? : @Model.FillOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn Locator::first(Self) -> Self
+pub fn[R] Locator::focus(Self, options? : @Model.TimeoutOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::get_attribute(Self, String, options? : @Model.TimeoutOptions) -> @Effect.Effect[String?, @Errors.PlaywrightError, R]
+pub fn Locator::get_by_role(Self, String, options? : @Model.RoleOptions) -> Self
+pub fn Locator::get_by_test_id(Self, String) -> Self
+pub fn Locator::get_by_text(Self, String, options? : @Model.TextOptions) -> Self
+pub fn[R] Locator::hover(Self, options? : @Model.FillOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::inner_html(Self, options? : @Model.TimeoutOptions) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
+pub fn[R] Locator::inner_text(Self, options? : @Model.TimeoutOptions) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
+pub fn[R] Locator::input_value(Self, options? : @Model.TimeoutOptions) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
+pub fn[R] Locator::is_checked(Self, options? : @Model.TimeoutOptions) -> @Effect.Effect[Bool, @Errors.PlaywrightError, R]
+pub fn[R] Locator::is_enabled(Self, options? : @Model.TimeoutOptions) -> @Effect.Effect[Bool, @Errors.PlaywrightError, R]
+pub fn[R] Locator::is_visible(Self, options? : @Model.TimeoutOptions) -> @Effect.Effect[Bool, @Errors.PlaywrightError, R]
+pub fn Locator::last(Self) -> Self
+pub fn Locator::locator(Self, String) -> Self
+pub fn Locator::nth(Self, Int32) -> Self
+pub fn[R] Locator::press(Self, String, options? : @Model.PressOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::select_option(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::text_content(Self, options? : @Model.TimeoutOptions) -> @Effect.Effect[String?, @Errors.PlaywrightError, R]
+pub fn[R] Locator::type_text(Self, String, options? : @Model.TypeOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::uncheck(Self, options? : @Model.CheckOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::wait_for(Self, options? : @Model.LocatorWaitOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+
+#external
+pub type Mouse
+pub fn[R] Mouse::click(Self, Double, Double, options? : @Model.ClickOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Mouse::dblclick(Self, Double, Double, options? : @Model.ClickOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Mouse::down(Self, options? : @Model.MousePressOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Mouse::move_to(Self, Double, Double) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Mouse::up(Self, options? : @Model.MousePressOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Mouse::wheel(Self, Double, Double) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+
+#external
+pub type Page
+pub fn[R] Page::bring_to_front(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn Page::clock(Self) -> Clock
+pub fn[R] Page::close(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Page::content(Self) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
+pub fn Page::context(Self) -> BrowserContext
+pub fn[R] Page::evaluate_json(Self, String) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
+pub fn Page::frame_locator(Self, String) -> FrameLocator
+pub fn Page::get_by_label(Self, String, options? : @Model.TextOptions) -> Locator
+pub fn Page::get_by_placeholder(Self, String, options? : @Model.TextOptions) -> Locator
+pub fn Page::get_by_role(Self, String, options? : @Model.RoleOptions) -> Locator
+pub fn Page::get_by_test_id(Self, String) -> Locator
+pub fn Page::get_by_text(Self, String, options? : @Model.TextOptions) -> Locator
+pub fn[R] Page::go_back(Self, options? : @Model.GotoOptions) -> @Effect.Effect[Response?, @Errors.PlaywrightError, R]
+pub fn[R] Page::go_forward(Self, options? : @Model.GotoOptions) -> @Effect.Effect[Response?, @Errors.PlaywrightError, R]
+pub fn[R] Page::goto(Self, String, options? : @Model.GotoOptions) -> @Effect.Effect[Response?, @Errors.PlaywrightError, R]
+pub fn Page::keyboard(Self) -> Keyboard
+pub fn Page::locator(Self, String) -> Locator
+pub fn Page::main_frame(Self) -> Frame
+pub fn Page::mouse(Self) -> Mouse
+pub fn[R] Page::reload(Self, options? : @Model.GotoOptions) -> @Effect.Effect[Response?, @Errors.PlaywrightError, R]
+pub fn[R] Page::set_content(Self, String, options? : @Model.GotoOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Page::set_viewport(Self, @Model.Viewport) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Page::title(Self) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
+pub fn Page::touchscreen(Self) -> Touchscreen
+pub fn Page::url(Self) -> String
+pub fn[R] Page::wait_for_dialog(Self) -> @Effect.Effect[Dialog, @Errors.PlaywrightError, R]
+pub fn[R] Page::wait_for_download(Self) -> @Effect.Effect[Download, @Errors.PlaywrightError, R]
+pub fn[R] Page::wait_for_file_chooser(Self) -> @Effect.Effect[FileChooser, @Errors.PlaywrightError, R]
+pub fn[R] Page::wait_for_load_state(Self, state? : @Model.WaitUntil, options? : @Model.TimeoutOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Page::wait_for_popup(Self) -> @Effect.Effect[Self, @Errors.PlaywrightError, R]
+
+#external
+pub type Request
+pub fn Request::http_method(Self) -> String
+pub fn Request::is_navigation_request(Self) -> Bool
+pub fn Request::post_data(Self) -> String?
+pub fn Request::resource_type(Self) -> String
+pub fn[R] Request::response(Self) -> @Effect.Effect[Response?, @Errors.PlaywrightError, R]
+pub fn Request::url(Self) -> String
+
+#external
+pub type Response
+pub fn[R] Response::header_value(Self, String) -> @Effect.Effect[String?, @Errors.PlaywrightError, R]
+pub fn Response::ok(Self) -> Bool
+pub fn Response::request(Self) -> Request
+pub fn Response::status(Self) -> Int32
+pub fn Response::status_text(Self) -> String
+pub fn[R] Response::text(Self) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
+pub fn Response::url(Self) -> String
+
+#external
+pub type Touchscreen
+pub fn[R] Touchscreen::tap(Self, Double, Double) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+
+#external
+pub type Tracing
+pub fn[R] Tracing::start(Self, options? : @Model.TracingStartOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Tracing::start_chunk(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Tracing::stop(Self, @Model.TracingStopOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Tracing::stop_chunk(Self) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
+
+// Type aliases
+
+// Traits
+pub(open) trait HasBrowser {
+  fn browser_cap(Self) -> @Effect.Provided[Browser]
+}
+pub impl HasBrowser for @Effect.Provided[Browser]
+
+pub(open) trait HasBrowserContext {
+  fn browser_context_cap(Self) -> @Effect.Provided[BrowserContext]
+}
+pub impl HasBrowserContext for @Effect.Provided[BrowserContext]
