@@ -1,0 +1,11 @@
+// Open example.com through Browser::layer and print the status and title.
+
+import {
+  "opraying/playwright/Playwright",
+  "opraying/playwright/Model",
+  "opraying/effect/Async",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"

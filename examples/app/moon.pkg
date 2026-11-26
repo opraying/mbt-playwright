@@ -1,0 +1,9 @@
+// Prints the Chromium engine name. Compared with expected.txt.
+
+import {
+  "opraying/playwright/Playwright",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"

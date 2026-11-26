@@ -1,0 +1,13 @@
+{
+  "name": "mbt-playwright",
+  "private": true,
+  "type": "module",
+  "description": "Effect-style Playwright for MoonBit. Runtime is playwright-core; types are opraying/playwright.",
+  "scripts": {
+    "generate": "node scripts/gen-playwright.mjs"
+  },
+  "dependencies": {
+    "effect": "4.1.5",
+    "playwright-core": "1.60.0"
+  }
+}

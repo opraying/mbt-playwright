@@ -1,0 +1,4 @@
+// Shared FFI of the module: the untyped JavaScript value. Importable only
+// inside opraying/playwright. Public signatures never mention `Js`.
+
+supported_targets = "js"

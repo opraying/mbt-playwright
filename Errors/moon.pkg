@@ -1,0 +1,3 @@
+// Playwright failures as a suberror. Callers match a variant.
+
+supported_targets = "js"

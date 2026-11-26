@@ -1,0 +1,12 @@
+// Handles, methods, and the two environment services (Browser, BrowserContext).
+// `*.generated.mbt` is written by scripts/gen-playwright.mjs. `layer.mbt` is the
+// scope-managed layer overlay.
+
+import {
+  "opraying/playwright/internal/ffi",
+  "opraying/playwright/Errors",
+  "opraying/playwright/Model",
+  "opraying/effect/Effect",
+}
+
+supported_targets = "js"

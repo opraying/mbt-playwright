@@ -1,0 +1,4 @@
+// Option structs and enums. `/// @wire` is the key Playwright reads.
+// These are parameters, not schemas.
+
+supported_targets = "js"

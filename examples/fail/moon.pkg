@@ -1,0 +1,12 @@
+// Launch with an executable that does not exist. Prints the error tag.
+
+import {
+  "opraying/playwright/Playwright",
+  "opraying/playwright/Model",
+  "opraying/playwright/Errors",
+  "opraying/effect/Async",
+}
+
+pkgtype(kind: "executable")
+
+supported_targets = "js"
