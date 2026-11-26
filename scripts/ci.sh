@@ -14,6 +14,9 @@ echo "==> 1. generate (write-if-changed)"
 echo "==> 2. MoonBit idiom ratchet"
 node scripts/check-mbt-idioms.mjs
 
+echo "==> 2b. moonfmt (tracked MoonBit sources)"
+./scripts/check-fmt.sh
+
 echo "==> 3. tree integrity"
 ./scripts/check-tree.sh
 

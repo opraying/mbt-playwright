@@ -160,6 +160,12 @@ case "${cmd}" in
   pack)
     ./scripts/pack-sdk.sh "$@"
     ;;
+  fmt)
+    ./scripts/check-fmt.sh write
+    ;;
+  fmt-check)
+    ./scripts/check-fmt.sh check
+    ;;
   publish-check)
     ./scripts/check-tree.sh
     ./scripts/playwright-build.sh generate --check
