@@ -55,8 +55,9 @@ pub impl Show for PlaywrightError with fn output(self, logger) {
 }
 
 ///|
-pub extend PlaywrightError with Show::{ to_string, output }
+pub extend PlaywrightError with Show::{to_string, output}
 
+///|
 fn is_navigation(name : String, message : String) -> Bool {
   name == "NavigationError" ||
   message.contains("Navigation") ||

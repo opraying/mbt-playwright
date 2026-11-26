@@ -1,1 +1,3 @@
-chromium
+engines=chromium,firefox,webkit
+launch=headless timeout=15000 wire_ok=true
+wait=domcontentloaded scheme=dark viewport=1280x720

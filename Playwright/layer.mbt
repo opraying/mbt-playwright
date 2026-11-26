@@ -44,7 +44,9 @@ pub fn[RIn] Browser::layer(
     Some(value) => engine.launch(options=value)
     None => engine.launch()
   }
-  @Effect.Layer::scoped_one(@Effect.acquire_release(opened, fn(browser) { browser.close().ignore() }))
+  @Effect.Layer::scoped_one(
+    @Effect.acquire_release(opened, fn(browser) { browser.close().ignore() }),
+  )
 }
 
 ///|
@@ -72,7 +74,11 @@ pub impl HasBrowserContext for @Effect.Provided[BrowserContext] with fn browser_
 /// The browser context in the environment.
 ///
 /// - **Extension**: service accessor in `opraying/playwright/Playwright`.
-pub fn[E, R : HasBrowserContext] browser_context() -> @Effect.Effect[BrowserContext, E, R] {
+pub fn[E, R : HasBrowserContext] browser_context() -> @Effect.Effect[
+  BrowserContext,
+  E,
+  R,
+] {
   let _cap : (R) -> @Effect.Provided[BrowserContext] = HasBrowserContext::browser_context_cap
   ignore(_cap)
   @Effect.service(HasBrowserContext::browser_context_cap)
@@ -100,11 +106,20 @@ impl HasBrowser for BrowserAndScope with fn browser_cap(self) {
 /// - **Extension**: scoped layer in `opraying/playwright/Playwright`.
 pub fn[RIn : HasBrowser] BrowserContext::layer(
   options? : @Model.ContextOptions,
-) -> @Effect.Layer[@Effect.Provided[BrowserContext], @Errors.PlaywrightError, RIn] {
-  let opened = browser().flat_map(fn(browser) {
+) -> @Effect.Layer[
+  @Effect.Provided[BrowserContext],
+  @Errors.PlaywrightError,
+  RIn,
+] {
+  let opened : @Effect.Effect[
+    BrowserContext,
+    @Errors.PlaywrightError,
+    _,
+  ] = @Effect.gen(g => {
+    let browser = browser().bind(g)
     match options {
-      Some(value) => browser.new_context(options=value)
-      None => browser.new_context()
+      Some(value) => browser.new_context(options=value).bind(g)
+      None => browser.new_context().bind(g)
     }
   })
   @Effect.Layer::scoped(

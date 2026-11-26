@@ -9,7 +9,9 @@
 //   Playwright/<module>.generated.mbt
 //
 // Usage: node scripts/gen-playwright.mjs [--check]
+import { spawnSync } from "node:child_process"
 import { readFileSync, rmSync, writeFileSync } from "node:fs"
+import { homedir } from "node:os"
 import { join } from "node:path"
 import { enumTypes, optionTypes } from "./options.mjs"
 import { groups, handles } from "./surface.mjs"
@@ -19,7 +21,25 @@ const check = process.argv.includes("--check")
 const outDir = join(root, "Playwright")
 const modelDir = join(root, "Model")
 
+const formatMbt = (text) => {
+  const r = spawnSync("moonfmt", ["-"], {
+    input: text,
+    encoding: "utf8",
+    maxBuffer: 64 * 1024 * 1024,
+    env: {
+      ...process.env,
+      PATH: `${homedir()}/.moon/bin:${process.env.PATH ?? ""}`,
+    },
+  })
+  if (r.status !== 0) {
+    console.error("gen-playwright: moonfmt failed\n" + r.stdout + r.stderr)
+    process.exit(1)
+  }
+  return r.stdout.endsWith("\n") ? r.stdout : r.stdout + "\n"
+}
+
 const write = (path, text) => {
+  if (path.endsWith(".mbt")) text = formatMbt(text)
   const prev = (() => {
     try {
       return readFileSync(path, "utf8")

@@ -16,9 +16,11 @@ test "browser layer output is the browser service" {
     @Errors.PlaywrightError,
     @Effect.Provided[@Playwright.Browser],
   ] = @Playwright.browser()
-  let provided : @Effect.Effect[@Playwright.Browser, @Errors.PlaywrightError, Unit] = program.provide_layer(
-    layer,
-  )
+  let provided : @Effect.Effect[
+    @Playwright.Browser,
+    @Errors.PlaywrightError,
+    Unit,
+  ] = program.provide_layer(layer)
   ignore(provided)
 }
 

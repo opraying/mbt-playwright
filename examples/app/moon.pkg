@@ -1,7 +1,8 @@
-// Prints the Chromium engine name. Compared with expected.txt.
+// Engines, launch options, and wait-until wire strings. Compared with expected.txt.
 
 import {
   "opraying/playwright/Playwright",
+  "opraying/playwright/Model",
 }
 
 pkgtype(kind: "executable")
