@@ -22,6 +22,6 @@ supported_targets = "js"
 description = "Effect-style Playwright for MoonBit: handle values and Browser / BrowserContext services over playwright-core"
 
 import {
-  "opraying/effect@0.3.12",
+  "opraying/effect@0.3.13",
   "moonbitlang/async@0.22.10",
 }

@@ -111,17 +111,14 @@ pub fn[RIn : HasBrowser] BrowserContext::layer(
   @Errors.PlaywrightError,
   RIn,
 ] {
-  let opened : @Effect.Effect[
-    BrowserContext,
-    @Errors.PlaywrightError,
-    _,
-  ] = @Effect.gen(g => {
-    let browser = browser().bind(g)
-    match options {
-      Some(value) => browser.new_context(options=value).bind(g)
-      None => browser.new_context().bind(g)
-    }
-  })
+  let opened : @Effect.Effect[BrowserContext, @Errors.PlaywrightError, _] = @Effect.gen(g => {
+      let browser = browser().bind(g)
+      match options {
+        Some(value) => browser.new_context(options=value).bind(g)
+        None => browser.new_context().bind(g)
+      }
+    },
+  )
   @Effect.Layer::scoped(
     @Effect.acquire_release(opened, fn(context) { context.close().ignore() }),
     fn(env, scope) {

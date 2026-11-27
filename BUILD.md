@@ -1,6 +1,6 @@
 # Build
 
-MoonBit `v0.10.22` (`moon` on `PATH`), Node, and npm `playwright-core` / `effect`. The module depends on `opraying/effect@0.3.12` from the registry (`MOON_HOME`).
+MoonBit `v0.10.22` (`moon` on `PATH`), Node, and npm `playwright-core` / `effect`. The module depends on `opraying/effect@0.3.13` from the registry (`MOON_HOME`).
 
 ```bash
 ./scripts/playwright-build.sh setup
