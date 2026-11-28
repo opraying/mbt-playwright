@@ -1,6 +1,6 @@
 # playwright (`mbt-playwright`)
 
-Effect-style Playwright for MoonBit: `opraying/playwright`, built on `opraying/effect@0.3.13`. MoonBit compiles **to JS** and calls npm `playwright-core`. There is no second runtime and no generated `.ts`/`.js` glue.
+Effect-style Playwright for MoonBit: `opraying/playwright`, built on `opraying/effect@0.4.0`. MoonBit compiles **to JS** and calls npm `playwright-core`. There is no second runtime and no generated `.ts`/`.js` glue.
 
 Sibling conventions follow `mbt-effect` / `mbt-agent`.
 
