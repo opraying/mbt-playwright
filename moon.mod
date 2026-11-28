@@ -23,5 +23,4 @@ description = "Effect-style Playwright for MoonBit: handle values and Browser / 
 
 import {
   "opraying/effect@0.3.13",
-  "moonbitlang/async@0.22.10",
 }
