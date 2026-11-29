@@ -2,6 +2,15 @@
 
 All notable changes to `opraying/playwright` are documented in this file.
 
+## v0.3.2 — 2026-11-29
+
+### Fixed
+- **Visible warning on unhandled `route_scoped` failures**: `Page::route_scoped` and `BrowserContext::route_scoped` now emit `console.warn("[opraying/playwright] route_scoped handler error:", ...)` when handler errors occur and `on_error` is `None`, avoiding silent failure swallowing.
+
+### Changed
+- **Dependency alignment**: Updated to `opraying/effect@0.6.0`.
+- **Strict CI callability gate**: `scripts/ci.sh` now fails if `check-callability.mjs` is missing unless `SKIP_CALLABILITY=1`.
+
 ## v0.3.1 — 2026-11-29
 
 ### Fixed

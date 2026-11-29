@@ -87,7 +87,7 @@ fn[R : @Effect.HasScope] register_scoped_route(
   let report_err = fn(err : @Errors.PlaywrightError) {
     match on_error {
       Some(cb) => cb(err)
-      None => ()
+      None => @ffi.warn_route_error(err.to_string())
     }
   }
   let opened : @Effect.Effect[@ffi.Js, @Errors.PlaywrightError, R] = lift(fn() {

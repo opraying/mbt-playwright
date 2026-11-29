@@ -295,3 +295,10 @@ pub extern "js" fn route_safe_promise(
 /// - **Extension**: MoonBit JS FFI helper in `opraying/playwright/internal/ffi`.
 pub extern "js" fn error_message(err : Js) -> String =
   #| (e) => (e && typeof e.message === "string" && e.message.length > 0) ? e.message : String(e)
+
+///|
+/// Log a warning when a `route_scoped` handler fails without a custom `on_error` callback.
+///
+/// - **Extension**: MoonBit JS FFI helper in `opraying/playwright/internal/ffi`.
+pub extern "js" fn warn_route_error(msg : String) -> Unit =
+  #| (msg) => { try { console.warn("[opraying/playwright] route_scoped handler error:", msg); } catch {} }

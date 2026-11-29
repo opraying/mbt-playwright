@@ -64,6 +64,8 @@ pub fn string_map_to_js(Map[String, String]) -> Js
 
 pub fn to_double(Js) -> Double
 
+pub fn warn_route_error(String) -> Unit
+
 // Errors
 
 // Types and methods
