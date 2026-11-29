@@ -39,7 +39,7 @@ Core commands:
 Other commands:
   setup                    Install playwright-core and effect (npm or bun).
   generated [--check]      Alias for generate.
-  example                  Run examples/app and compare stdout with expected.txt.
+  example                  Run examples/app and examples/page and compare stdout with expected.txt.
   publish-check            Tree check, generated freshness, 0-warning check, pack --check.
 
 JS tests and example programs run with MOON_NODE_OVERRIDE when it is set
@@ -128,7 +128,7 @@ case "${cmd}" in
       esac
     done
     if [[ ${#pkgs[@]} -eq 0 ]]; then
-      moon check --deny-warn --target "${TARGET}" Errors Model Playwright internal/ffi examples/app
+      moon check --deny-warn --target "${TARGET}" Errors Model Playwright internal/ffi examples/app examples/page
     else
       moon check --deny-warn --target "${TARGET}" "${pkgs[@]}"
     fi
@@ -156,6 +156,9 @@ case "${cmd}" in
     moon build examples/app --target "${TARGET}" --release
     "${JS_RUN}" _build/js/release/build/examples/app/app.js | diff -u examples/app/expected.txt -
     echo "example: examples/app prints examples/app/expected.txt"
+    moon build examples/page --target "${TARGET}" --release
+    "${JS_RUN}" _build/js/release/build/examples/page/page.js | diff -u examples/page/expected.txt -
+    echo "example: examples/page prints examples/page/expected.txt"
     ;;
   pack)
     ./scripts/pack-sdk.sh "$@"

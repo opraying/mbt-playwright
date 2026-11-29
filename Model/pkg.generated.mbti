@@ -22,6 +22,14 @@ pub(all) struct ClickOptions {
 }
 pub fn ClickOptions::make(button? : MouseButton, click_count? : Int32, delay? : Int32, timeout? : Int32, force? : Bool, modifiers? : FixedArray[String]) -> Self
 
+pub(all) struct ClipRect {
+  x : Double
+  y : Double
+  width : Double
+  height : Double
+}
+pub fn ClipRect::make(Double, Double, Double, Double) -> Self
+
 pub(all) struct ClockTimeOptions {
   time : String?
 }
@@ -53,8 +61,25 @@ pub(all) struct ContextOptions {
   base_url : String?
   color_scheme : ColorScheme?
   accept_downloads : Bool?
+  storage_state : String?
+  permissions : FixedArray[String]?
+  extra_http_headers : Map[String, String]?
 }
-pub fn ContextOptions::make(viewport? : Viewport, user_agent? : String, locale? : String, timezone_id? : String, geolocation? : Geolocation, offline? : Bool, http_credentials? : HttpCredentials, ignore_https_errors? : Bool, java_script_enabled? : Bool, base_url? : String, color_scheme? : ColorScheme, accept_downloads? : Bool) -> Self
+pub fn ContextOptions::make(viewport? : Viewport, user_agent? : String, locale? : String, timezone_id? : String, geolocation? : Geolocation, offline? : Bool, http_credentials? : HttpCredentials, ignore_https_errors? : Bool, java_script_enabled? : Bool, base_url? : String, color_scheme? : ColorScheme, accept_downloads? : Bool, storage_state? : String, permissions? : FixedArray[String], extra_http_headers? : Map[String, String]) -> Self
+
+pub(all) struct Cookie {
+  name : String
+  value : String
+  url : String?
+  domain : String?
+  path : String?
+  expires : Double?
+  http_only : Bool?
+  secure : Bool?
+  same_site : SameSite?
+  partition_key : String?
+}
+pub fn Cookie::make(String, String, url? : String, domain? : String, path? : String, expires? : Double, http_only? : Bool, secure? : Bool, same_site? : SameSite, partition_key? : String) -> Self
 
 pub(all) struct FillOptions {
   timeout : Int32?
@@ -123,6 +148,19 @@ pub(all) struct MousePressOptions {
 }
 pub fn MousePressOptions::make(button? : MouseButton, click_count? : Int32) -> Self
 
+pub(all) struct PdfOptions {
+  path : String?
+  format : String?
+  width : String?
+  height : String?
+  landscape : Bool?
+  print_background : Bool?
+  scale : Double?
+  page_ranges : String?
+  prefer_css_page_size : Bool?
+}
+pub fn PdfOptions::make(path? : String, format? : String, width? : String, height? : String, landscape? : Bool, print_background? : Bool, scale? : Double, page_ranges? : String, prefer_css_page_size? : Bool) -> Self
+
 pub(all) struct PersistentOptions {
   headless : Bool?
   timeout : Int32?
@@ -159,6 +197,56 @@ pub(all) struct RoleOptions {
 }
 pub fn RoleOptions::make(name? : String, exact? : Bool) -> Self
 
+pub(all) struct RouteContinueOptions {
+  url : String?
+  http_method : String?
+  headers : Map[String, String]?
+  post_data : String?
+  post_bytes : Bytes?
+}
+pub fn RouteContinueOptions::make(url? : String, http_method? : String, headers? : Map[String, String], post_data? : String, post_bytes? : Bytes) -> Self
+
+pub(all) struct RouteFulfillOptions {
+  status : Int32?
+  content_type : String?
+  headers : Map[String, String]?
+  path : String?
+  body : String?
+  body_bytes : Bytes?
+}
+pub fn RouteFulfillOptions::make(status? : Int32, content_type? : String, headers? : Map[String, String], path? : String, body? : String, body_bytes? : Bytes) -> Self
+
+pub(all) enum SameSite {
+  Strict
+  Lax
+  NoneSite
+}
+pub fn SameSite::from_wire(String) -> Self?
+pub fn SameSite::wire(Self) -> String
+
+pub(all) struct ScreenshotOptions {
+  path : String?
+  kind : ScreenshotType?
+  full_page : Bool?
+  clip : ClipRect?
+  quality : Int32?
+  omit_background : Bool?
+  timeout : Int32?
+}
+pub fn ScreenshotOptions::make(path? : String, kind? : ScreenshotType, full_page? : Bool, clip? : ClipRect, quality? : Int32, omit_background? : Bool, timeout? : Int32) -> Self
+
+pub(all) enum ScreenshotType {
+  Png
+  Jpeg
+}
+pub fn ScreenshotType::wire(Self) -> String
+
+pub(all) struct StorageStateOptions {
+  path : String?
+  indexed_db : Bool?
+}
+pub fn StorageStateOptions::make(path? : String, indexed_db? : Bool) -> Self
+
 pub(all) struct TextOptions {
   exact : Bool?
 }
@@ -194,6 +282,12 @@ pub(all) struct Viewport {
   height : Int32
 }
 pub fn Viewport::make(Int32, Int32) -> Self
+
+pub(all) struct WaitForFunctionOptions {
+  polling : Int32?
+  timeout : Int32?
+}
+pub fn WaitForFunctionOptions::make(polling? : Int32, timeout? : Int32) -> Self
 
 pub(all) enum WaitUntil {
   Load

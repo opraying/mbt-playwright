@@ -9,6 +9,8 @@ export const enumTypes = new Set([
   "ColorScheme",
   "MouseButton",
   "LocatorState",
+  "ScreenshotType",
+  "SameSite",
 ])
 
 export const optionTypes = {
@@ -62,6 +64,9 @@ export const optionTypes = {
       f("base_url", "String?", "baseURL"),
       f("color_scheme", "ColorScheme?", "colorScheme"),
       f("accept_downloads", "Bool?", "acceptDownloads"),
+      f("storage_state", "String?", "storageState"),
+      f("permissions", "FixedArray[String]?"),
+      f("extra_http_headers", "Map[String, String]?", "extraHTTPHeaders"),
     ],
   },
   PersistentOptions: {
@@ -153,5 +158,84 @@ export const optionTypes = {
   ClockTimeOptions: {
     doc: "Fake-clock install options.",
     fields: [f("time", "String?")],
+  },
+  ClipRect: {
+    doc: "Screenshot clip rectangle in CSS pixels.",
+    fields: [
+      f("x", "Double"),
+      f("y", "Double"),
+      f("width", "Double"),
+      f("height", "Double"),
+    ],
+  },
+  ScreenshotOptions: {
+    doc: "Screenshot capture options.",
+    fields: [
+      f("path", "String?"),
+      f("kind", "ScreenshotType?", "type"),
+      f("full_page", "Bool?", "fullPage"),
+      f("clip", "ClipRect?"),
+      f("quality", "Int?"),
+      f("omit_background", "Bool?", "omitBackground"),
+      f("timeout", "Int?"),
+    ],
+  },
+  PdfOptions: {
+    doc: "PDF generation options (`Page.pdf`).",
+    fields: [
+      f("path", "String?"),
+      f("format", "String?"),
+      f("width", "String?"),
+      f("height", "String?"),
+      f("landscape", "Bool?"),
+      f("print_background", "Bool?", "printBackground"),
+      f("scale", "Double?"),
+      f("page_ranges", "String?", "pageRanges"),
+      f("prefer_css_page_size", "Bool?", "preferCSSPageSize"),
+    ],
+  },
+  Cookie: {
+    doc: "Browser cookie record.",
+    fields: [
+      f("name", "String"),
+      f("value", "String"),
+      f("url", "String?"),
+      f("domain", "String?"),
+      f("path", "String?"),
+      f("expires", "Double?"),
+      f("http_only", "Bool?", "httpOnly"),
+      f("secure", "Bool?"),
+      f("same_site", "SameSite?", "sameSite"),
+      f("partition_key", "String?", "partitionKey"),
+    ],
+  },
+  StorageStateOptions: {
+    doc: "Storage state export options (`BrowserContext.storageState`).",
+    fields: [f("path", "String?"), f("indexed_db", "Bool?", "indexedDB")],
+  },
+  WaitForFunctionOptions: {
+    doc: "Polling/timeout options for `wait_for_function`.",
+    fields: [f("polling", "Int?"), f("timeout", "Int?")],
+  },
+  RouteFulfillOptions: {
+    doc: "Synthetic response options for `Route::fulfill`. `body_bytes` takes precedence over `body` if both are set.",
+    fields: [
+      f("status", "Int?"),
+      f("content_type", "String?", "contentType"),
+      f("headers", "Map[String, String]?"),
+      f("path", "String?"),
+      f("body", "String?"),
+      f("body_bytes", "Bytes?", "body"),
+    ],
+  },
+  RouteContinueOptions: {
+    doc: "Override options for `Route::continue_` / `Route::fallback`.",
+    fields: [
+      f("url", "String?"),
+      f("http_method", "String?", "method"),
+      f("headers", "Map[String, String]?"),
+      f("post_data", "String?", "postData"),
+      f("post_bytes", "Bytes?", "postData"),
+    ],
   },
 }

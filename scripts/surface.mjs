@@ -26,6 +26,8 @@ export const handles = [
   "Dialog",
   "Download",
   "FileChooser",
+  "Route",
+  "ConsoleMessage",
 ]
 
 const engines = [
@@ -50,6 +52,7 @@ const browser = [
   { recv: "Browser", name: "new_context_scoped", scopeOf: "new_context", doc: "Open a context and close it when the enclosing scope ends.", upstream: "Browser.newContext" },
   { recv: "Browser", name: "new_page", js: "newPage", args: [opt("options", "ContextOptions")], ret: "Page", doc: "Open a page in a fresh context. The caller closes it.", upstream: "Browser.newPage" },
   { recv: "Browser", name: "new_page_scoped", scopeOf: "new_page", doc: "Open a page and close it when the enclosing scope ends.", upstream: "Browser.newPage" },
+  { recv: "Browser", name: "contexts", js: "contexts", ret: "Array[BrowserContext]", retArray: true, sync: true, doc: "All open browser contexts belonging to this browser.", upstream: "Browser.contexts" },
 ]
 
 const context = [
@@ -57,9 +60,16 @@ const context = [
   { recv: "BrowserContext", name: "browser", js: "browser", ret: "Browser", retNull: true, sync: true, doc: "Owning browser, or `None` when the context is persistent and already closed.", upstream: "BrowserContext.browser" },
   { recv: "BrowserContext", name: "new_page", js: "newPage", ret: "Page", doc: "Open a page. The caller closes it.", upstream: "BrowserContext.newPage" },
   { recv: "BrowserContext", name: "new_page_scoped", scopeOf: "new_page", doc: "Open a page and close it when the enclosing scope ends.", upstream: "BrowserContext.newPage" },
+  { recv: "BrowserContext", name: "pages", js: "pages", ret: "Array[Page]", retArray: true, sync: true, doc: "All open pages in this context.", upstream: "BrowserContext.pages" },
   { recv: "BrowserContext", name: "tracing", get: "tracing", ret: "Tracing", sync: true, doc: "Tracing controller for this context.", upstream: "BrowserContext.tracing" },
   { recv: "BrowserContext", name: "set_offline", js: "setOffline", args: [req("offline", "Bool")], ret: "Unit", doc: "Emulate offline mode.", upstream: "BrowserContext.setOffline" },
   { recv: "BrowserContext", name: "set_geolocation", js: "setGeolocation", args: [req("geolocation", "Geolocation")], ret: "Unit", doc: "Set the context geolocation.", upstream: "BrowserContext.setGeolocation" },
+  { recv: "BrowserContext", name: "clear_cookies", js: "clearCookies", ret: "Unit", doc: "Clear all cookies in this context.", upstream: "BrowserContext.clearCookies" },
+  { recv: "BrowserContext", name: "add_cookies", js: "addCookies", args: [req("cookies", "FixedArray[Cookie]")], ret: "Unit", doc: "Add cookies into this context.", upstream: "BrowserContext.addCookies" },
+  { recv: "BrowserContext", name: "grant_permissions", js: "grantPermissions", args: [req("permissions", "FixedArray[String]")], ret: "Unit", doc: "Grant browser permissions to all origins in this context.", upstream: "BrowserContext.grantPermissions" },
+  { recv: "BrowserContext", name: "clear_permissions", js: "clearPermissions", ret: "Unit", doc: "Reset granted permissions in this context.", upstream: "BrowserContext.clearPermissions" },
+  { recv: "BrowserContext", name: "add_init_script", js: "addInitScript", args: [req("script", "String")], ret: "Unit", doc: "Run JavaScript on every new document in this context before page scripts execute.", upstream: "BrowserContext.addInitScript" },
+  { recv: "BrowserContext", name: "set_extra_http_headers", js: "setExtraHTTPHeaders", args: [req("headers", "Map[String, String]")], ret: "Unit", doc: "Set extra HTTP headers for every request in this context.", upstream: "BrowserContext.setExtraHTTPHeaders" },
 ]
 
 const queries = (recv) => [
@@ -84,7 +94,15 @@ const page = [
   { recv: "Page", name: "set_content", js: "setContent", args: [req("html", "String"), opt("options", "GotoOptions")], ret: "Unit", doc: "Replace the document with `html`.", upstream: "Page.setContent" },
   { recv: "Page", name: "bring_to_front", js: "bringToFront", ret: "Unit", doc: "Bring the page to front.", upstream: "Page.bringToFront" },
   { recv: "Page", name: "wait_for_load_state", js: "waitForLoadState", args: [opt("state", "WaitUntil"), opt("options", "TimeoutOptions")], ret: "Unit", doc: "Wait until the load state.", upstream: "Page.waitForLoadState" },
+  { recv: "Page", name: "wait_for_url", js: "waitForURL", args: [req("url", "String"), opt("options", "GotoOptions")], ret: "Unit", doc: "Wait for the main frame URL to match `url`.", upstream: "Page.waitForURL" },
+  { recv: "Page", name: "wait_for_request", js: "waitForRequest", args: [req("url", "String"), opt("options", "TimeoutOptions")], ret: "Request", doc: "Wait for the matching request.", upstream: "Page.waitForRequest" },
+  { recv: "Page", name: "wait_for_response", js: "waitForResponse", args: [req("url", "String"), opt("options", "TimeoutOptions")], ret: "Response", doc: "Wait for the matching response.", upstream: "Page.waitForResponse" },
+  { recv: "Page", name: "wait_for_function", js: "waitForFunction", waitFn: true, args: [req("expression", "String"), opt("options", "WaitForFunctionOptions")], ret: "Unit", doc: "Wait until `expression` returns a truthy value in the page.", upstream: "Page.waitForFunction" },
   { recv: "Page", name: "evaluate_json", eval: true, args: [req("source", "String")], ret: "String", doc: "Evaluate `source` in the page and return JSON text. `undefined` becomes `null`.", upstream: "Page.evaluate" },
+  { recv: "Page", name: "screenshot", js: "screenshot", args: [opt("options", "ScreenshotOptions")], ret: "Bytes", doc: "Capture a screenshot of the page as encoded bytes.", upstream: "Page.screenshot" },
+  { recv: "Page", name: "pdf", js: "pdf", args: [opt("options", "PdfOptions")], ret: "Bytes", doc: "Generate a PDF of the page as bytes (Headless Chromium).", upstream: "Page.pdf" },
+  { recv: "Page", name: "add_init_script", js: "addInitScript", args: [req("script", "String")], ret: "Unit", doc: "Add a script evaluated before scripts run on every navigation.", upstream: "Page.addInitScript" },
+  { recv: "Page", name: "set_extra_http_headers", js: "setExtraHTTPHeaders", args: [req("headers", "Map[String, String]")], ret: "Unit", doc: "Set extra HTTP headers sent on every request from this page.", upstream: "Page.setExtraHTTPHeaders" },
   { recv: "Page", name: "set_viewport", js: "setViewportSize", args: [req("viewport", "Viewport")], ret: "Unit", doc: "Set the viewport size.", upstream: "Page.setViewportSize" },
   { recv: "Page", name: "main_frame", js: "mainFrame", ret: "Frame", sync: true, doc: "Main frame of the page.", upstream: "Page.mainFrame" },
   { recv: "Page", name: "context", js: "context", ret: "BrowserContext", sync: true, doc: "Owning context.", upstream: "Page.context" },
@@ -107,6 +125,8 @@ const frame = [
   { recv: "Frame", name: "content", js: "content", ret: "String", doc: "HTML of the frame.", upstream: "Frame.content" },
   { recv: "Frame", name: "page", js: "page", ret: "Page", sync: true, doc: "Page that owns the frame.", upstream: "Frame.page" },
   { recv: "Frame", name: "evaluate_json", eval: true, args: [req("source", "String")], ret: "String", doc: "Evaluate `source` in the frame and return JSON text.", upstream: "Frame.evaluate" },
+  { recv: "Frame", name: "wait_for_function", js: "waitForFunction", waitFn: true, args: [req("expression", "String"), opt("options", "WaitForFunctionOptions")], ret: "Unit", doc: "Wait until `expression` returns a truthy value in the frame.", upstream: "Frame.waitForFunction" },
+  { recv: "Frame", name: "wait_for_url", js: "waitForURL", args: [req("url", "String"), opt("options", "GotoOptions")], ret: "Unit", doc: "Wait for the frame URL to match `url`.", upstream: "Frame.waitForURL" },
   ...queries("Frame"),
 ]
 
@@ -149,6 +169,11 @@ const locator = [
   { recv: "Locator", name: "is_visible", js: "isVisible", args: [opt("options", "TimeoutOptions")], ret: "Bool", doc: "Whether the locator is visible.", upstream: "Locator.isVisible" },
   { recv: "Locator", name: "is_enabled", js: "isEnabled", args: [opt("options", "TimeoutOptions")], ret: "Bool", doc: "Whether the locator is enabled.", upstream: "Locator.isEnabled" },
   { recv: "Locator", name: "is_checked", js: "isChecked", args: [opt("options", "TimeoutOptions")], ret: "Bool", doc: "Whether the locator is checked.", upstream: "Locator.isChecked" },
+  { recv: "Locator", name: "screenshot", js: "screenshot", args: [opt("options", "ScreenshotOptions")], ret: "Bytes", doc: "Capture a screenshot of the element.", upstream: "Locator.screenshot" },
+  { recv: "Locator", name: "set_input_files", js: "setInputFiles", args: [req("files", "FixedArray[String]")], ret: "Unit", doc: "Set files on a file `<input>` element.", upstream: "Locator.setInputFiles" },
+  { recv: "Locator", name: "all", js: "all", ret: "Array[Locator]", retArray: true, doc: "Resolve all matching locators.", upstream: "Locator.all" },
+  { recv: "Locator", name: "all_inner_texts", js: "allInnerTexts", ret: "Array[String]", retArray: true, doc: "Inner text for every matching element.", upstream: "Locator.allInnerTexts" },
+  { recv: "Locator", name: "all_text_contents", js: "allTextContents", ret: "Array[String]", retArray: true, doc: "Text content for every matching element.", upstream: "Locator.allTextContents" },
 ]
 
 const input = [
@@ -190,13 +215,22 @@ const network = [
   { recv: "Request", name: "is_navigation_request", js: "isNavigationRequest", ret: "Bool", sync: true, doc: "Whether this request drives a navigation.", upstream: "Request.isNavigationRequest" },
   { recv: "Request", name: "post_data", js: "postData", ret: "String", retNull: true, sync: true, doc: "POST body, or `None`.", upstream: "Request.postData" },
   { recv: "Request", name: "response", js: "response", ret: "Response", retNull: true, doc: "Matching response, or `None` when the request failed.", upstream: "Request.response" },
+  { recv: "Request", name: "all_headers", js: "allHeaders", ret: "Map[String, String]", doc: "All request headers (case-insensitive map keys lowercased).", upstream: "Request.allHeaders" },
   { recv: "Response", name: "url", js: "url", ret: "String", sync: true, doc: "Response URL.", upstream: "Response.url" },
   { recv: "Response", name: "status", js: "status", ret: "Int", sync: true, doc: "HTTP status.", upstream: "Response.status" },
   { recv: "Response", name: "ok", js: "ok", ret: "Bool", sync: true, doc: "Whether the status is in the successful range.", upstream: "Response.ok" },
   { recv: "Response", name: "status_text", js: "statusText", ret: "String", sync: true, doc: "HTTP status text.", upstream: "Response.statusText" },
   { recv: "Response", name: "request", js: "request", ret: "Request", sync: true, doc: "Request that produced this response.", upstream: "Response.request" },
   { recv: "Response", name: "text", js: "text", ret: "String", doc: "Response body as text.", upstream: "Response.text" },
+  { recv: "Response", name: "body", js: "body", ret: "Bytes", doc: "Response body as bytes.", upstream: "Response.body" },
   { recv: "Response", name: "header_value", js: "headerValue", args: [req("name", "String")], ret: "String", retNull: true, doc: "Header value, or `None`.", upstream: "Response.headerValue" },
+  { recv: "Response", name: "all_headers", js: "allHeaders", ret: "Map[String, String]", doc: "All response headers.", upstream: "Response.allHeaders" },
+  { recv: "Route", name: "request", js: "request", ret: "Request", sync: true, doc: "Request intercepted by this route.", upstream: "Route.request" },
+]
+
+const consoleMessages = [
+  { recv: "ConsoleMessage", name: "text", js: "text", ret: "String", sync: true, doc: "Console message text.", upstream: "ConsoleMessage.text" },
+  { recv: "ConsoleMessage", name: "kind", js: "type", ret: "String", sync: true, doc: "Console message kind (`log`, `warning`, `error`, etc.).", upstream: "ConsoleMessage.type" },
 ]
 
 const dialogs = [
@@ -224,5 +258,6 @@ export const groups = [
   ["clock", clock],
   ["tracing", tracing],
   ["network", network],
+  ["console", consoleMessages],
   ["dialog", dialogs],
 ]

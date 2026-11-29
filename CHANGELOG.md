@@ -1,0 +1,36 @@
+# Changelog
+
+All notable changes to `opraying/playwright` are documented in this file.
+
+## v0.3.1 — 2026-11-29
+
+### Fixed
+- **Safe `route_scoped` failure handling**: `Page::route_scoped` and `BrowserContext::route_scoped` now accept `on_error? : (@Errors.PlaywrightError) -> Unit`, catch handler failures / rejected promises via `route_safe_promise`, and best-effort abort the intercepted route instead of crashing Node with `ERR_UNHANDLED_REJECTION`.
+- **Wall-clock expectation timing & invalid selector fail-fast**: `retry_until` in `Playwright/expect.mbt` now tracks elapsed time with `@ffi.now_ms()` (`Date.now()`) and re-fails immediately on selector syntax errors instead of polling until `timeout_ms`.
+- **Browser binary discovery**: `find_chromium_executable(headless~ : Bool = true)` now skips `chrome-headless-shell` when `headless=false` and sorts `chromium-<rev>` directories by numeric revision descending (`1208 > 999`).
+- **E2E listener ordering**: `Playwright/browser_e2e_test.mbt` now forks `wait_for_response` before `click()`.
+
+### Changed
+- **Dependency alignment**: Updated to `opraying/effect@0.5.0`.
+
+## v0.3.0 — 2026-11-29
+
+### Added
+- **Screenshots, PDF & binary bodies**: `ScreenshotType`, `ClipRect`, `ScreenshotOptions`, `PdfOptions`, `Page::{screenshot, pdf}`, `Locator::screenshot`, `Response::body` returning immutable copied `Bytes` (`new Uint8Array(v)`).
+- **Cookies, storage state, headers & permissions**: `SameSite`, `Cookie`, `StorageStateOptions`, `Browser::contexts`, `BrowserContext::{pages, cookies, add_cookies, clear_cookies, storage_state_json, grant_permissions, clear_permissions, add_init_script, set_extra_http_headers}`, `Page::{add_init_script, set_extra_http_headers}`, `Request::all_headers`, `Response::all_headers`, `ContextOptions.{storage_state, permissions, extra_http_headers}`.
+- **Waiting & retrying assertions**: `WaitForFunctionOptions`, `Page::{wait_for_url, wait_for_request, wait_for_response, wait_for_function}`, `Frame::{wait_for_url, wait_for_function}`, `Locator::{set_input_files, all, all_inner_texts, all_text_contents, expect_visible, expect_hidden, expect_text, expect_contains_text, expect_value, expect_attribute, expect_count}`, `Page::expect_url`.
+- **Network routing & event streams**: `Route` handle (`request`, `abort`, `continue_`, `fallback`, `fulfill`), `RouteFulfillOptions`, `RouteContinueOptions`, `Page::route_scoped`, `BrowserContext::route_scoped`, `ConsoleMessage` (`text`, `kind`), and race-free `@Stream.Stream::callback_scoped` streams `Page::{console_messages, page_errors, requests, responses, dialogs, downloads, popups}`.
+- **Browser binary discovery & live E2E**: `find_chromium_executable()`, fixed `examples/page` wired into `playwright-build.sh` / `ci.sh`, and real Headless Chromium E2E tests in `Playwright/browser_e2e_test.mbt`.
+
+### Changed
+- **Dependency alignment**: Updated to `opraying/effect@0.4.4` and npm `effect@4.1.7`.
+
+## v0.2.1 — 2026-11-28
+
+### Changed
+- Aligned `opraying/effect` dependency to `0.4.3` on `moonc v0.10.22`.
+
+## v0.2.0 — 2026-11-27
+
+### Added
+- Initial Playwright handle surface (`BrowserType`, `Browser`, `BrowserContext`, `Page`, `Frame`, `FrameLocator`, `Locator`, `Keyboard`, `Mouse`, `Touchscreen`, `Clock`, `Tracing`, `Request`, `Response`, `Dialog`, `Download`, `FileChooser`), typed `Model` options/enums, and `Browser::layer` / `BrowserContext::layer`.

@@ -5,7 +5,7 @@
 
 name = "opraying/playwright"
 
-version = "0.2.1"
+version = "0.3.1"
 
 repository = "https://github.com/opraying/mbt-playwright"
 
@@ -22,5 +22,5 @@ supported_targets = "js"
 description = "Effect-style Playwright for MoonBit: handle values and Browser / BrowserContext services over playwright-core"
 
 import {
-  "opraying/effect@0.4.3",
+  "opraying/effect@0.5.0",
 }

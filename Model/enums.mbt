@@ -74,3 +74,48 @@ pub fn LocatorState::wire(self : LocatorState) -> String {
     Hidden => "hidden"
   }
 }
+
+///|
+pub(all) enum ScreenshotType {
+  Png
+  Jpeg
+}
+
+///|
+/// - **Extension**: wire string for `playwright-core` in `opraying/playwright/Model`.
+pub fn ScreenshotType::wire(self : ScreenshotType) -> String {
+  match self {
+    Png => "png"
+    Jpeg => "jpeg"
+  }
+}
+
+///|
+pub(all) enum SameSite {
+  Strict
+  Lax
+  NoneSite
+}
+
+///|
+/// - **Extension**: wire string for `playwright-core` in `opraying/playwright/Model`.
+pub fn SameSite::wire(self : SameSite) -> String {
+  match self {
+    Strict => "Strict"
+    Lax => "Lax"
+    NoneSite => "None"
+  }
+}
+
+///|
+/// Decode a Playwright cookie `sameSite` wire value.
+///
+/// - **Extension**: enum decoder for `playwright-core` in `opraying/playwright/Model`.
+pub fn SameSite::from_wire(wire : String) -> SameSite? {
+  match wire {
+    "Strict" => Some(Strict)
+    "Lax" => Some(Lax)
+    "None" => Some(NoneSite)
+    _ => None
+  }
+}

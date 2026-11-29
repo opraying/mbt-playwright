@@ -23,19 +23,17 @@ Only `Browser` and `BrowserContext` (`Playwright/layer.mbt`). `Browser::layer` /
 ## Can
 
 - `chromium` / `firefox` / `webkit` via `createRequire(...)("playwright-core")`. `#module` would call the value. The same loader works in Moon's CommonJS test file and in the ESM bundle.
-- Instance methods and getters.
-- Optional struct, enum, string, bool, int, and double arguments.
+- Instance methods, getters, `Bytes`, `Map[String, String]`, and `Array` / `FixedArray` adapters.
+- Optional struct, enum, bytes, map, array, string, bool, int, and double arguments.
 - Nullable handles and strings (`None` when JavaScript returns `null`).
-- `Page.evaluate` as `evaluate_json` (JSON text).
+- `Page.evaluate` as `evaluate_json` (JSON text) and `wait_for_function`.
+- Scoped network routing (`route.mbt`), cookies/storageState (`cookies.mbt`), retrying assertions (`expect.mbt`), and race-free `@Stream.Stream::callback_scoped` event streams (`events.mbt`).
 
 ## Not yet
 
 | Gap | Why |
 | --- | --- |
-| `route` / `unroute` | The handler is a callback into MoonBit. It wants its own overlay, not another generated method. |
-| Event streams | One-shot `wait_for_dialog` / `wait_for_download` / `wait_for_popup` are generated. A `Stream` of requests is not. |
-| `Browser.contexts` / `BrowserContext.pages` | Returning `Array` is banned on the public surface. A `FixedArray` conversion is a follow-up. |
-| HAR, coverage, video, PDF, screencast | Not in `surface.mjs`. |
+| HAR, coverage, video, screencast, APIRequestContext | Not yet added to `surface.mjs`. |
 | `cloakbrowser` | Optional peer of the reference package. Not a dependency here. |
 | Every Playwright overload | The surface is the supported set. Add a row to `surface.mjs` and regenerate. |
 

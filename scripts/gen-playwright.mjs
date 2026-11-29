@@ -64,7 +64,12 @@ const enums = enumTypes
 const classify = (type) => {
   const optional = type.endsWith("?")
   const inner = optional ? type.slice(0, -1).trim() : type
-  if (inner.startsWith("FixedArray[")) return { kind: "array", optional, inner }
+  if (inner.startsWith("FixedArray[")) {
+    const elem = inner.slice("FixedArray[".length, -1).trim()
+    return { kind: "array", optional, inner, elem, elemInfo: classify(elem) }
+  }
+  if (inner === "Bytes") return { kind: "bytes", optional, inner }
+  if (inner === "Map[String, String]") return { kind: "strmap", optional, inner }
   if (structs.has(inner)) return { kind: "struct", optional, inner }
   if (enums.has(inner)) return { kind: "enum", optional, inner }
   if (["String", "Int", "Double", "Bool"].includes(inner)) return { kind: "prim", optional, inner }
@@ -97,10 +102,28 @@ function emitEncode(name, fields) {
     }
     if (info.kind === "prim" && !info.optional) {
       args.push(`@ffi.js(v.${field.name})`)
+    } else if (info.kind === "bytes" && !info.optional) {
+      args.push(`@ffi.bytes_to_buffer(v.${field.name})`)
+    } else if (info.kind === "strmap" && !info.optional) {
+      args.push(`@ffi.string_map_to_js(v.${field.name})`)
+    } else if (info.kind === "array" && !info.optional && info.elemInfo.kind === "struct") {
+      args.push(`@ffi.js(v.${field.name}.map(fn(x) { ${encodeFn(info.elemInfo.inner)}(x) }))`)
     } else if (info.kind === "struct" && !info.optional) {
       args.push(`${encodeFn(info.inner)}(v.${field.name})`)
     } else if (info.kind === "enum" && !info.optional) {
       args.push(`@ffi.js(@Model.${info.inner}::wire(v.${field.name}))`)
+    } else if (info.kind === "bytes") {
+      args.push(
+        `match v.${field.name} {\n      Some(x) => @ffi.bytes_to_buffer(x)\n      None => @ffi.ffi_undefined()\n    }`,
+      )
+    } else if (info.kind === "strmap") {
+      args.push(
+        `match v.${field.name} {\n      Some(x) => @ffi.string_map_to_js(x)\n      None => @ffi.ffi_undefined()\n    }`,
+      )
+    } else if (info.kind === "array" && info.elemInfo.kind === "struct") {
+      args.push(
+        `match v.${field.name} {\n      Some(x) => @ffi.js(x.map(fn(item) { ${encodeFn(info.elemInfo.inner)}(item) }))\n      None => @ffi.ffi_undefined()\n    }`,
+      )
     } else if (info.kind === "struct") {
       args.push(
         `match v.${field.name} {\n      Some(x) => ${encodeFn(info.inner)}(x)\n      None => @ffi.ffi_undefined()\n    }`,
@@ -154,6 +177,7 @@ function externFor(item) {
   if (item.get) body = head + `self.${item.get}`
   else if (item.event) body = head + `self.waitForEvent(${mbtString(item.event)})`
   else if (item.eval) body = head + `self.evaluate(source).then((v) => JSON.stringify(v === undefined ? null : v))`
+  else if (item.waitFn) body = head + `self.${item.js}(expression, undefined, options).then(() => undefined)`
   else if (item.module) body = null
   else {
     const callArgs = (item.args ?? []).map((a) => a.name).join(", ")
@@ -165,7 +189,10 @@ function externFor(item) {
   if (item.module) {
     return null
   } else {
-    const retTy = item.sync && !item.retNull && item.ret !== "Unit" ? mbtRet(item) : "@ffi.Js"
+    const retTy =
+      item.sync && !item.retNull && item.ret !== "Unit" && !item.retArray && item.ret !== "Bytes" && item.ret !== "Map[String, String]"
+        ? mbtRet(item)
+        : "@ffi.Js"
     externs.push(`extern "js" fn ${ext}(${params.join(", ")}) -> ${retTy} =\n  #| ${body}`)
   }
   return ext
@@ -184,8 +211,23 @@ function effectRet(item) {
 function passArg(arg) {
   const info = argInfo(arg)
   if (info.kind === "prim" && !info.optional) return arg.name
+  if (info.kind === "bytes" && !info.optional) return `@ffi.bytes_to_buffer(${arg.name})`
+  if (info.kind === "strmap" && !info.optional) return `@ffi.string_map_to_js(${arg.name})`
+  if (info.kind === "array" && !info.optional && info.elemInfo.kind === "struct") {
+    return `@ffi.js(${arg.name}.map(fn(item) { ${encodeFn(info.elemInfo.inner)}(item) }))`
+  }
+  if (info.kind === "array" && !info.optional) return `@ffi.js(${arg.name})`
   if (info.kind === "struct" && !info.optional) return `${encodeFn(info.inner)}(${arg.name})`
   if (info.kind === "enum" && !info.optional) return `@ffi.js(@Model.${info.inner}::wire(${arg.name}))`
+  if (info.kind === "bytes") {
+    return `match ${arg.name} {\n      Some(x) => @ffi.bytes_to_buffer(x)\n      None => @ffi.ffi_undefined()\n    }`
+  }
+  if (info.kind === "strmap") {
+    return `match ${arg.name} {\n      Some(x) => @ffi.string_map_to_js(x)\n      None => @ffi.ffi_undefined()\n    }`
+  }
+  if (info.kind === "array" && info.elemInfo.kind === "struct") {
+    return `match ${arg.name} {\n      Some(x) => @ffi.js(x.map(fn(item) { ${encodeFn(info.elemInfo.inner)}(item) }))\n      None => @ffi.ffi_undefined()\n    }`
+  }
   if (info.kind === "struct") {
     return `match ${arg.name} {\n      Some(x) => ${encodeFn(info.inner)}(x)\n      None => @ffi.ffi_undefined()\n    }`
   }
@@ -201,13 +243,21 @@ function sigArgs(item, extraBound) {
   if (item.recv && !item.fn) bits.push("self : " + item.recv)
   for (const arg of args) {
     const info = argInfo(arg)
-    const ty = info.kind === "struct" || info.kind === "enum" ? `@Model.${info.inner}` : info.inner
+    const ty = argMbtType(info)
     if (arg.optional) bits.push(`${arg.name}? : ${ty}`)
     else bits.push(`${arg.name} : ${ty}`)
   }
   const bound = extraBound ? `R : ${extraBound}` : "R"
   const params = [`[${bound}]`, item.recv && !item.fn ? item.recv + "::" + item.name : item.name]
   return { bits, params }
+}
+
+function argMbtType(info) {
+  if (info.kind === "struct" || info.kind === "enum") return `@Model.${info.inner}`
+  if (info.kind === "array" && (info.elemInfo.kind === "struct" || info.elemInfo.kind === "enum")) {
+    return `FixedArray[@Model.${info.elemInfo.inner}]`
+  }
+  return info.inner
 }
 
 function callInner(item, ext) {
@@ -221,6 +271,11 @@ function callInner(item, ext) {
 function wrapAsync(item, call) {
   const lifted = `let raw : @Effect.Effect[@ffi.Js, @Errors.PlaywrightError, R] = lift(fn() { ${call} })`
   if (item.ret === "Unit") return `{\n    ${lifted}\n    raw.as_unit()\n  }`
+  if (item.ret === "Bytes") return `{\n    ${lifted}\n    raw.map(fn(v) { @ffi.bytes_from_js(v) })\n  }`
+  if (item.ret === "Map[String, String]") return `{\n    ${lifted}\n    raw.map(fn(v) { @ffi.js_to_string_map(v) })\n  }`
+  if (item.retArray) {
+    return `{\n    ${lifted}\n    raw.map(fn(v) { Array::from_fixed_array(@ffi.js_array_to_fixed(v).map(fn(x) { x.cast() })) })\n  }`
+  }
   if (item.retNull || item.ret === "String" || item.ret === "Bool" || item.ret === "Int") {
     const body = item.retNull
       ? `if @ffi.is_null(v) {\n        None\n      } else {\n        Some(v.cast())\n      }`
@@ -241,6 +296,11 @@ function emitItem(item, extOf) {
     ? "\n  " + ["self : " + item.recv, ...(item.args ?? []).map(fmtArg)].join(",\n  ") + ",\n"
     : "self : " + item.recv
   const name = `${item.recv}::${item.name}`
+  if (item.sync && item.retArray) {
+    const ret = mbtRet(item)
+    const call = callInner(item, ext)
+    return `${doc}pub fn ${name}(${args}) -> ${ret} {\n  Array::from_fixed_array(@ffi.js_array_to_fixed(${call}).map(fn(v) { v.cast() }))\n}`
+  }
   if (item.sync && !item.retNull) {
     const ret = mbtRet(item)
     const call = callInner(item, ext)
@@ -257,7 +317,7 @@ function emitItem(item, extOf) {
 
 function fmtArg(arg) {
   const info = argInfo(arg)
-  const ty = info.kind === "struct" || info.kind === "enum" ? `@Model.${info.inner}` : info.inner
+  const ty = argMbtType(info)
   return arg.optional ? `${arg.name}? : ${ty}` : `${arg.name} : ${ty}`
 }
 

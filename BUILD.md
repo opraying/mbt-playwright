@@ -1,6 +1,6 @@
 # Build
 
-MoonBit `v0.10.22` (`moon` on `PATH`), Node, and npm `playwright-core` / `effect`. The module depends on `opraying/effect@0.4.0` from the registry (`MOON_HOME`).
+MoonBit `v0.10.22` (`moon` on `PATH`), Node, and npm `playwright-core` / `effect@4.1.7`. The module depends on `opraying/effect@0.4.4` from the registry (`MOON_HOME`).
 
 ```bash
 ./scripts/playwright-build.sh setup
@@ -26,6 +26,6 @@ Moon runs the JS test file and `moon run` with `node`. Set `MOON_NODE_OVERRIDE` 
 | R6 | Full gate, once | `./scripts/ci.sh` | `ci.sh` on every save |
 | R7 | SDK tarball and consumer | `./scripts/playwright-build.sh pack --check` and `./scripts/test-sdk-consumer.sh` | pack without `--check` |
 | R14 | Force regeneration | `./scripts/playwright-build.sh generate --force` | `rm -rf _build` |
-| R15 | Schema or service derive only | `./scripts/playwright-build.sh gen-schema <dir>` / `gen-service <dir>` | hand-editing `*.generated.mbt` |
+| R15 | Refresh Playwright surface only | `./scripts/playwright-build.sh generate` | hand-editing `*.generated.mbt` |
 
 `generate --check` exits non-zero when a generated file would change.

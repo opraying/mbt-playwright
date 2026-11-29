@@ -2,11 +2,67 @@
 package "opraying/playwright/internal/ffi"
 
 // Values
+pub fn bytes_from_js(Js) -> Bytes
+
+pub fn bytes_to_buffer(Bytes) -> Js
+
+pub fn context_cookies(Js, Js) -> Js
+
+pub fn context_storage_state_json(Js, Js) -> Js
+
+pub fn cookie_req_str(Js, String) -> String
+
+pub fn env_var(String) -> Js
+
+pub fn error_message(Js) -> String
+
+pub fn error_name(Js) -> String
+
+pub fn event_off(Js, String, Js) -> Unit
+
+pub fn event_on(Js, String, (Js) -> Unit) -> Js
+
 pub fn ffi_undefined() -> Js
+
+pub fn home_dir() -> String
 
 pub fn is_null(Js) -> Bool
 
 pub fn[A] js(A) -> Js
+
+pub fn js_array_to_fixed(Js) -> FixedArray[Js]
+
+pub fn js_to_string_map(Js) -> Map[String, String]
+
+pub fn now_ms() -> Double
+
+pub fn path_is_dir(String) -> Bool
+
+pub fn path_is_executable(String) -> Bool
+
+pub fn prop_bool(Js, String) -> Bool
+
+pub fn prop_raw(Js, String) -> Js
+
+pub fn read_dir_entries(String) -> FixedArray[String]
+
+pub fn route_abort(Js, Js) -> Js
+
+pub fn route_add(Js, String, (Js) -> Js) -> Js
+
+pub fn route_continue(Js, Js) -> Js
+
+pub fn route_fallback(Js, Js) -> Js
+
+pub fn route_fulfill(Js, Js) -> Js
+
+pub fn route_remove(Js, String, Js) -> Js
+
+pub fn route_safe_promise(Js, () -> Js, (Js) -> Unit) -> Js
+
+pub fn string_map_to_js(Map[String, String]) -> Js
+
+pub fn to_double(Js) -> Double
 
 // Errors
 

@@ -7,6 +7,18 @@ import {
   "opraying/playwright/Errors",
   "opraying/playwright/Model",
   "opraying/effect/Effect",
+  "opraying/effect/Stream",
 }
 
 supported_targets = "js"
+
+import {
+  "moonbitlang/core/async",
+  "opraying/effect/Async",
+} for "test"
+
+// Async runs on the standard library's experimental async runtime in tests.
+
+options(
+  "allow-experimental-packages": [ "moonbitlang/core/async" ],
+)

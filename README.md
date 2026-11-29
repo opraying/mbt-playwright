@@ -9,8 +9,8 @@ Upstream reference: [`@effect-x/playwright`](https://github.com/effect-anything/
 | Piece | What it is |
 | --- | --- |
 | `Errors` | `PlaywrightError` suberror: `Timeout`, `Closed`, `Navigation`, `Failure` |
-| `Model` | Option structs (`LaunchOptions`, `GotoOptions`, …) and enums. Playwright keys live in `scripts/options.mjs`. Not schemas |
-| `Playwright` | Handles (`Browser`, `Page`, `Locator`, `Keyboard`, …) and their methods, one file per object |
+| `Model` | Option structs (`LaunchOptions`, `ScreenshotOptions`, `Cookie`, `RouteFulfillOptions`, …) and enums (`WaitUntil`, `ScreenshotType`, `SameSite`, …) |
+| `Playwright` | Handles (`Browser`, `Page`, `Locator`, `Route`, `ConsoleMessage`, …), methods, retrying `expect_*` assertions, scoped routing, and event streams |
 
 `Browser` and `BrowserContext` are the only Effect services. A page, frame, locator, request, or input device is a value. `Browser::layer` launches a browser and closes it with the layer scope.
 
@@ -25,7 +25,7 @@ Upstream reference: [`@effect-x/playwright`](https://github.com/effect-anything/
 ./scripts/playwright-build.sh example
 ```
 
-`examples/app` prints `chromium`. It does not download a browser. Launching one needs `npx playwright-core install chromium` (or the `playwright` CLI) on the machine that runs the program.
+`examples/app` prints `chromium`; `examples/page` and `Playwright/browser_e2e_test.mbt` launch a local Chromium binary via `@Playwright.find_chromium_executable()`. You can also set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` or install browsers with `npx playwright-core install chromium`.
 
 ```moonbit
 let layer = @Playwright.Browser::layer(@Playwright.chromium(), options=launch)

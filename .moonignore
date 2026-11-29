@@ -1,8 +1,9 @@
 # Filter for `moon package` / `moon publish`.
 #
 # In this directory `.moonignore` replaces `.gitignore` (they are not merged).
-# Checked-in `*.generated.mbt` bindings must ship; examples, test suites,
-# generator scripts, host/dev configs, lockfiles, and node_modules must not.
+# Generated `*.generated.mbt` bindings (gitignored in git) must ship in the
+# published package; examples, test suites, generator scripts, host/dev configs,
+# lockfiles, and node_modules must not.
 
 /_build/
 /_cache/

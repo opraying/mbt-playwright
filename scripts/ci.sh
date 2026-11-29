@@ -39,4 +39,10 @@ if [[ -d .git ]]; then
   fi
 fi
 
+cc_script="$(cd ../.. && pwd)/mbt-platforms/scripts/check-callability.mjs"
+if [[ -f "$cc_script" ]]; then
+  echo "==> 8. .mbti API callability ratchet ($cc_script)"
+  node "$cc_script" --repo mbt-playwright
+fi
+
 echo "==> ci: ok"

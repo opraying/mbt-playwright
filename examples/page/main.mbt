@@ -3,7 +3,11 @@
 /// with locators. `Effect.gen` keeps the browser steps in one block; `bind`
 /// is the suspension, and the final `match` is the assertion.
 async fn main {
-  let launch = @Model.LaunchOptions::make(headless=true, timeout=20000)
+  let launch = @Model.LaunchOptions::make(
+    headless=true,
+    executable_path?=@Playwright.find_chromium_executable(),
+    timeout=20000,
+  )
   let layer = @Playwright.Browser::layer(@Playwright.chromium(), options=launch)
   let html =
     #|<main>
@@ -38,14 +42,6 @@ async fn main {
     }
   })
   try program.provide_layer(layer) |> @Async.wait catch {
-    @Errors.PlaywrightError::Failure(message~, ..) =>
-      println("page: Failure \{message}")
-    @Errors.PlaywrightError::Timeout(message~) =>
-      println("page: Timeout \{message}")
-    @Errors.PlaywrightError::Closed(message~) =>
-      println("page: Closed \{message}")
-    @Errors.PlaywrightError::Navigation(message~, ..) =>
-      println("page: Navigation \{message}")
-    _ => println("page: other")
+    err => abort("examples/page failed: \{err}")
   }
 }

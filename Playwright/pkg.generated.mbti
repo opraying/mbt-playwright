@@ -3,6 +3,7 @@ package "opraying/playwright/Playwright"
 
 import {
   "opraying/effect/Effect",
+  "opraying/effect/Stream",
   "opraying/playwright/Errors",
   "opraying/playwright/Model",
 }
@@ -14,6 +15,8 @@ pub fn[E, R : HasBrowserContext] browser_context() -> @Effect.Effect[BrowserCont
 
 pub fn chromium() -> BrowserType
 
+pub fn find_chromium_executable(headless? : Bool) -> String?
+
 pub fn firefox() -> BrowserType
 
 pub fn webkit() -> BrowserType
@@ -24,6 +27,7 @@ pub fn webkit() -> BrowserType
 #external
 pub type Browser
 pub fn[R] Browser::close(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn Browser::contexts(Self) -> Array[BrowserContext]
 pub fn Browser::engine(Self) -> BrowserType
 pub fn Browser::is_connected(Self) -> Bool
 pub fn[RIn] Browser::layer(BrowserType, options? : @Model.LaunchOptions) -> @Effect.Layer[@Effect.Provided[Self], @Errors.PlaywrightError, RIn]
@@ -37,14 +41,24 @@ pub impl @Effect.ServiceTag for Browser
 
 #external
 pub type BrowserContext
+pub fn[R] BrowserContext::add_cookies(Self, FixedArray[@Model.Cookie]) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] BrowserContext::add_init_script(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn BrowserContext::browser(Self) -> Browser?
+pub fn[R] BrowserContext::clear_cookies(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] BrowserContext::clear_permissions(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] BrowserContext::close(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] BrowserContext::cookies(Self, urls? : FixedArray[String]) -> @Effect.Effect[Array[@Model.Cookie], @Errors.PlaywrightError, R]
+pub fn[R] BrowserContext::grant_permissions(Self, FixedArray[String]) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[RIn : HasBrowser] BrowserContext::layer(options? : @Model.ContextOptions) -> @Effect.Layer[@Effect.Provided[Self], @Errors.PlaywrightError, RIn]
 pub fn[R] BrowserContext::new_page(Self) -> @Effect.Effect[Page, @Errors.PlaywrightError, R]
 pub fn[R : @Effect.HasScope] BrowserContext::new_page_scoped(Self) -> @Effect.Effect[Page, @Errors.PlaywrightError, R]
+pub fn BrowserContext::pages(Self) -> Array[Page]
+pub fn[R : @Effect.HasScope] BrowserContext::route_scoped(Self, String, (Route) -> @Effect.Effect[Unit, @Errors.PlaywrightError, @Effect.NoEnv], on_error? : (@Errors.PlaywrightError) -> Unit) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn BrowserContext::service_id() -> String
+pub fn[R] BrowserContext::set_extra_http_headers(Self, Map[String, String]) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] BrowserContext::set_geolocation(Self, @Model.Geolocation) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] BrowserContext::set_offline(Self, Bool) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] BrowserContext::storage_state_json(Self, options? : @Model.StorageStateOptions) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
 pub fn BrowserContext::tracing(Self) -> Tracing
 pub impl @Effect.ServiceTag for BrowserContext
 
@@ -67,6 +81,11 @@ pub fn[R] Clock::resume_clock(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightEr
 pub fn[R] Clock::run_for(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] Clock::set_fixed_time(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] Clock::set_system_time(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+
+#external
+pub type ConsoleMessage
+pub fn ConsoleMessage::kind(Self) -> String
+pub fn ConsoleMessage::text(Self) -> String
 
 #external
 pub type Dialog
@@ -103,6 +122,8 @@ pub fn Frame::name(Self) -> String
 pub fn Frame::page(Self) -> Page
 pub fn[R] Frame::title(Self) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
 pub fn Frame::url(Self) -> String
+pub fn[R] Frame::wait_for_function(Self, String, options? : @Model.WaitForFunctionOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Frame::wait_for_url(Self, String, options? : @Model.GotoOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 
 #external
 pub type FrameLocator
@@ -124,11 +145,21 @@ pub fn[R] Keyboard::up(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightE
 
 #external
 pub type Locator
+pub fn[R] Locator::all(Self) -> @Effect.Effect[Array[Self], @Errors.PlaywrightError, R]
+pub fn[R] Locator::all_inner_texts(Self) -> @Effect.Effect[Array[String], @Errors.PlaywrightError, R]
+pub fn[R] Locator::all_text_contents(Self) -> @Effect.Effect[Array[String], @Errors.PlaywrightError, R]
 pub fn[R] Locator::blur(Self, options? : @Model.TimeoutOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] Locator::check(Self, options? : @Model.CheckOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] Locator::click(Self, options? : @Model.ClickOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] Locator::count(Self) -> @Effect.Effect[Int32, @Errors.PlaywrightError, R]
 pub fn[R] Locator::dblclick(Self, options? : @Model.ClickOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::expect_attribute(Self, String, String?, timeout_ms? : Int32, poll_ms? : Int32) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::expect_contains_text(Self, String, timeout_ms? : Int32, poll_ms? : Int32) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::expect_count(Self, Int32, timeout_ms? : Int32, poll_ms? : Int32) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::expect_hidden(Self, timeout_ms? : Int32, poll_ms? : Int32) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::expect_text(Self, String, timeout_ms? : Int32, poll_ms? : Int32) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::expect_value(Self, String, timeout_ms? : Int32, poll_ms? : Int32) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::expect_visible(Self, timeout_ms? : Int32, poll_ms? : Int32) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] Locator::fill(Self, String, options? : @Model.FillOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn Locator::first(Self) -> Self
 pub fn[R] Locator::focus(Self, options? : @Model.TimeoutOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
@@ -147,7 +178,9 @@ pub fn Locator::last(Self) -> Self
 pub fn Locator::locator(Self, String) -> Self
 pub fn Locator::nth(Self, Int32) -> Self
 pub fn[R] Locator::press(Self, String, options? : @Model.PressOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::screenshot(Self, options? : @Model.ScreenshotOptions) -> @Effect.Effect[Bytes, @Errors.PlaywrightError, R]
 pub fn[R] Locator::select_option(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Locator::set_input_files(Self, FixedArray[String]) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] Locator::text_content(Self, options? : @Model.TimeoutOptions) -> @Effect.Effect[String?, @Errors.PlaywrightError, R]
 pub fn[R] Locator::type_text(Self, String, options? : @Model.TypeOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] Locator::uncheck(Self, options? : @Model.CheckOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
@@ -164,12 +197,17 @@ pub fn[R] Mouse::wheel(Self, Double, Double) -> @Effect.Effect[Unit, @Errors.Pla
 
 #external
 pub type Page
+pub fn[R] Page::add_init_script(Self, String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] Page::bring_to_front(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn Page::clock(Self) -> Clock
 pub fn[R] Page::close(Self) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Page::console_messages(Self) -> @Stream.Stream[ConsoleMessage, @Errors.PlaywrightError, R]
 pub fn[R] Page::content(Self) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
 pub fn Page::context(Self) -> BrowserContext
+pub fn[R] Page::dialogs(Self) -> @Stream.Stream[Dialog, @Errors.PlaywrightError, R]
+pub fn[R] Page::downloads(Self) -> @Stream.Stream[Download, @Errors.PlaywrightError, R]
 pub fn[R] Page::evaluate_json(Self, String) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
+pub fn[R] Page::expect_url(Self, String, exact? : Bool, timeout_ms? : Int32, poll_ms? : Int32) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn Page::frame_locator(Self, String) -> FrameLocator
 pub fn Page::get_by_label(Self, String, options? : @Model.TextOptions) -> Locator
 pub fn Page::get_by_placeholder(Self, String, options? : @Model.TextOptions) -> Locator
@@ -183,8 +221,16 @@ pub fn Page::keyboard(Self) -> Keyboard
 pub fn Page::locator(Self, String) -> Locator
 pub fn Page::main_frame(Self) -> Frame
 pub fn Page::mouse(Self) -> Mouse
+pub fn[R] Page::page_errors(Self) -> @Stream.Stream[@Errors.PlaywrightError, @Errors.PlaywrightError, R]
+pub fn[R] Page::pdf(Self, options? : @Model.PdfOptions) -> @Effect.Effect[Bytes, @Errors.PlaywrightError, R]
+pub fn[R] Page::popups(Self) -> @Stream.Stream[Self, @Errors.PlaywrightError, R]
 pub fn[R] Page::reload(Self, options? : @Model.GotoOptions) -> @Effect.Effect[Response?, @Errors.PlaywrightError, R]
+pub fn[R] Page::requests(Self) -> @Stream.Stream[Request, @Errors.PlaywrightError, R]
+pub fn[R] Page::responses(Self) -> @Stream.Stream[Response, @Errors.PlaywrightError, R]
+pub fn[R : @Effect.HasScope] Page::route_scoped(Self, String, (Route) -> @Effect.Effect[Unit, @Errors.PlaywrightError, @Effect.NoEnv], on_error? : (@Errors.PlaywrightError) -> Unit) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Page::screenshot(Self, options? : @Model.ScreenshotOptions) -> @Effect.Effect[Bytes, @Errors.PlaywrightError, R]
 pub fn[R] Page::set_content(Self, String, options? : @Model.GotoOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Page::set_extra_http_headers(Self, Map[String, String]) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] Page::set_viewport(Self, @Model.Viewport) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] Page::title(Self) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
 pub fn Page::touchscreen(Self) -> Touchscreen
@@ -192,11 +238,16 @@ pub fn Page::url(Self) -> String
 pub fn[R] Page::wait_for_dialog(Self) -> @Effect.Effect[Dialog, @Errors.PlaywrightError, R]
 pub fn[R] Page::wait_for_download(Self) -> @Effect.Effect[Download, @Errors.PlaywrightError, R]
 pub fn[R] Page::wait_for_file_chooser(Self) -> @Effect.Effect[FileChooser, @Errors.PlaywrightError, R]
+pub fn[R] Page::wait_for_function(Self, String, options? : @Model.WaitForFunctionOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] Page::wait_for_load_state(Self, state? : @Model.WaitUntil, options? : @Model.TimeoutOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 pub fn[R] Page::wait_for_popup(Self) -> @Effect.Effect[Self, @Errors.PlaywrightError, R]
+pub fn[R] Page::wait_for_request(Self, String, options? : @Model.TimeoutOptions) -> @Effect.Effect[Request, @Errors.PlaywrightError, R]
+pub fn[R] Page::wait_for_response(Self, String, options? : @Model.TimeoutOptions) -> @Effect.Effect[Response, @Errors.PlaywrightError, R]
+pub fn[R] Page::wait_for_url(Self, String, options? : @Model.GotoOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
 
 #external
 pub type Request
+pub fn[R] Request::all_headers(Self) -> @Effect.Effect[Map[String, String], @Errors.PlaywrightError, R]
 pub fn Request::http_method(Self) -> String
 pub fn Request::is_navigation_request(Self) -> Bool
 pub fn Request::post_data(Self) -> String?
@@ -206,6 +257,8 @@ pub fn Request::url(Self) -> String
 
 #external
 pub type Response
+pub fn[R] Response::all_headers(Self) -> @Effect.Effect[Map[String, String], @Errors.PlaywrightError, R]
+pub fn[R] Response::body(Self) -> @Effect.Effect[Bytes, @Errors.PlaywrightError, R]
 pub fn[R] Response::header_value(Self, String) -> @Effect.Effect[String?, @Errors.PlaywrightError, R]
 pub fn Response::ok(Self) -> Bool
 pub fn Response::request(Self) -> Request
@@ -213,6 +266,14 @@ pub fn Response::status(Self) -> Int32
 pub fn Response::status_text(Self) -> String
 pub fn[R] Response::text(Self) -> @Effect.Effect[String, @Errors.PlaywrightError, R]
 pub fn Response::url(Self) -> String
+
+#external
+pub type Route
+pub fn[R] Route::abort(Self, error_code? : String) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Route::continue_(Self, options? : @Model.RouteContinueOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Route::fallback(Self, options? : @Model.RouteContinueOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn[R] Route::fulfill(Self, options? : @Model.RouteFulfillOptions) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R]
+pub fn Route::request(Self) -> Request
 
 #external
 pub type Touchscreen

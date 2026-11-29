@@ -1,6 +1,6 @@
 # playwright (`mbt-playwright`)
 
-Effect-style Playwright for MoonBit: `opraying/playwright`, built on `opraying/effect@0.4.0`. MoonBit compiles **to JS** and calls npm `playwright-core`. There is no second runtime and no generated `.ts`/`.js` glue.
+Effect-style Playwright for MoonBit: `opraying/playwright@0.3.0`, built on `opraying/effect@0.4.4`. MoonBit compiles **to JS** and calls npm `playwright-core` (paired with `effect@4.1.7`). There is no second runtime and no generated `.ts`/`.js` glue.
 
 Sibling conventions follow `mbt-effect` / `mbt-agent`.
 
@@ -11,8 +11,8 @@ Sibling conventions follow `mbt-effect` / `mbt-agent`.
 | `internal/ffi/ffi.mbt` | Shared `Js` value. Public signatures never mention it |
 | `Errors/` | `PlaywrightError` suberror and `from_name` |
 | `Model/` | Option structs from `scripts/options.mjs`, plus hand-written enums whose `wire` method is the Playwright string |
-| `Playwright/` | Handles and methods (`*.generated.mbt` from `scripts/gen-playwright.mjs`) plus `layer.mbt` |
-| `examples/app/` | Prints the Chromium engine name |
+| `Playwright/` | Handles and methods (`*.generated.mbt` from `scripts/gen-playwright.mjs`) plus overlays (`layer.mbt`, `executable.mbt`, `cookies.mbt`, `expect.mbt`, `route.mbt`, `events.mbt`) |
+| `examples/` | `app/` (prints `chromium`), `page/` (Headless Chromium page + locator E2E), `fail/` |
 | `scripts/` | `playwright-build.sh`, `ci.sh`, `check-tree.sh`, `pack-sdk.sh`, `test-sdk-consumer.sh`, `new-app.sh`, `gen-playwright.mjs`, `surface.mjs`, `options.mjs`, `TRANSLATOR.md` |
 
 ## Invariants
