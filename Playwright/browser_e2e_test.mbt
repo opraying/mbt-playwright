@@ -134,6 +134,22 @@ async test "Headless Chromium: screenshot, cookies, wait_for_function/expect, ro
       page.locator("#title").expect_text("Ready").bind(rg)
       page.locator("#items li").expect_count(2).bind(rg)
       let items = page.locator("#items li").all_inner_texts().bind(rg)
+      let mut strict_msg = ""
+      let _ = page
+        .locator("#items li")
+        .expect_text("one", timeout_ms=200, poll_ms=20)
+        .catch_(fn(e) {
+          strict_msg = e.message()
+          @Effect.succeed(())
+        })
+        .bind(rg)
+      if !strict_msg.contains("strict mode violation") {
+        abort(
+          "expected strict mode violation on multi-match locator, got: " +
+          strict_msg,
+        )
+      }
+      page.locator("#items li").first().expect_text("one").bind(rg)
 
       // Attach wait_for_response BEFORE click so there is zero response listener race
       let resp_fiber : @Effect.Fiber[

@@ -67,21 +67,40 @@ fn opt_str_repr(v : String?) -> String {
 }
 
 ///|
-/// Poll until the locator resolves to a visible element.
+fn[R] probe_single(
+  loc : Locator,
+  missing_msg : String,
+  check : (Locator) -> @Effect.Effect[
+    Result[Unit, String],
+    @Errors.PlaywrightError,
+    R,
+  ],
+) -> @Effect.Effect[Result[Unit, String], @Errors.PlaywrightError, R] {
+  @Effect.gen(g => {
+    let n = loc.count().bind(g)
+    if n == 0 {
+      Err(missing_msg)
+    } else if n > 1 {
+      Err("strict mode violation: locator resolved to \{n} elements")
+    } else {
+      check(loc).bind(g)
+    }
+  })
+}
+
+///|
+/// Poll until the locator resolves strictly to one visible element.
 ///
-/// - **Extension**: retrying assertion helper in `opraying/playwright/Playwright`.
+/// - **Extension**: retrying strict assertion helper in `opraying/playwright/Playwright`.
 pub fn[R] Locator::expect_visible(
   self : Locator,
   timeout_ms~ : Int32 = 5000,
   poll_ms~ : Int32 = 50,
 ) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R] {
   retry_until("expect_visible", timeout_ms, poll_ms, fn(step_ms) {
-    @Effect.gen(g => {
-      if self.count().bind(g) == 0 {
-        Err("locator matched 0 elements")
-      } else {
-        let visible = self
-          .first()
+    probe_single(self, "locator matched 0 elements", fn(loc) {
+      @Effect.gen(g => {
+        let visible = loc
           .is_visible(options=@Model.TimeoutOptions::make(timeout=step_ms))
           .bind(g)
         if visible {
@@ -89,15 +108,15 @@ pub fn[R] Locator::expect_visible(
         } else {
           Err("element is not visible")
         }
-      }
+      })
     })
   })
 }
 
 ///|
-/// Poll until the locator is absent or hidden.
+/// Poll until the locator is absent or strictly resolves to one hidden element.
 ///
-/// - **Extension**: retrying assertion helper in `opraying/playwright/Playwright`.
+/// - **Extension**: retrying strict assertion helper in `opraying/playwright/Playwright`.
 pub fn[R] Locator::expect_hidden(
   self : Locator,
   timeout_ms~ : Int32 = 5000,
@@ -105,11 +124,13 @@ pub fn[R] Locator::expect_hidden(
 ) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R] {
   retry_until("expect_hidden", timeout_ms, poll_ms, fn(step_ms) {
     @Effect.gen(g => {
-      if self.count().bind(g) == 0 {
+      let n = self.count().bind(g)
+      if n == 0 {
         Ok(())
+      } else if n > 1 {
+        Err("strict mode violation: locator resolved to \{n} elements")
       } else {
         let visible = self
-          .first()
           .is_visible(options=@Model.TimeoutOptions::make(timeout=step_ms))
           .bind(g)
         if !visible {
@@ -123,9 +144,9 @@ pub fn[R] Locator::expect_hidden(
 }
 
 ///|
-/// Poll until the locator's `inner_text` equals `expected`.
+/// Poll until the locator strictly resolves to one element whose `inner_text` equals `expected`.
 ///
-/// - **Extension**: retrying assertion helper in `opraying/playwright/Playwright`.
+/// - **Extension**: retrying strict assertion helper in `opraying/playwright/Playwright`.
 pub fn[R] Locator::expect_text(
   self : Locator,
   expected : String,
@@ -133,28 +154,29 @@ pub fn[R] Locator::expect_text(
   poll_ms~ : Int32 = 50,
 ) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R] {
   retry_until("expect_text", timeout_ms, poll_ms, fn(step_ms) {
-    @Effect.gen(g => {
-      if self.count().bind(g) == 0 {
-        Err("expected text \"\{expected}\" but locator matched 0 elements")
-      } else {
-        let actual = self
-          .first()
-          .inner_text(options=@Model.TimeoutOptions::make(timeout=step_ms))
-          .bind(g)
-        if actual == expected {
-          Ok(())
-        } else {
-          Err("expected \"\{expected}\", got \"\{actual}\"")
-        }
-      }
-    })
+    probe_single(
+      self,
+      "expected text \"\{expected}\" but locator matched 0 elements",
+      fn(loc) {
+        @Effect.gen(g => {
+          let actual = loc
+            .inner_text(options=@Model.TimeoutOptions::make(timeout=step_ms))
+            .bind(g)
+          if actual == expected {
+            Ok(())
+          } else {
+            Err("expected \"\{expected}\", got \"\{actual}\"")
+          }
+        })
+      },
+    )
   })
 }
 
 ///|
-/// Poll until the locator's `inner_text` contains `substring`.
+/// Poll until the locator strictly resolves to one element whose `inner_text` contains `substring`.
 ///
-/// - **Extension**: retrying assertion helper in `opraying/playwright/Playwright`.
+/// - **Extension**: retrying strict assertion helper in `opraying/playwright/Playwright`.
 pub fn[R] Locator::expect_contains_text(
   self : Locator,
   substring : String,
@@ -162,30 +184,29 @@ pub fn[R] Locator::expect_contains_text(
   poll_ms~ : Int32 = 50,
 ) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R] {
   retry_until("expect_contains_text", timeout_ms, poll_ms, fn(step_ms) {
-    @Effect.gen(g => {
-      if self.count().bind(g) == 0 {
-        Err(
-          "expected substring \"\{substring}\" but locator matched 0 elements",
-        )
-      } else {
-        let actual = self
-          .first()
-          .inner_text(options=@Model.TimeoutOptions::make(timeout=step_ms))
-          .bind(g)
-        if actual.contains(substring) {
-          Ok(())
-        } else {
-          Err("expected text containing \"\{substring}\", got \"\{actual}\"")
-        }
-      }
-    })
+    probe_single(
+      self,
+      "expected substring \"\{substring}\" but locator matched 0 elements",
+      fn(loc) {
+        @Effect.gen(g => {
+          let actual = loc
+            .inner_text(options=@Model.TimeoutOptions::make(timeout=step_ms))
+            .bind(g)
+          if actual.contains(substring) {
+            Ok(())
+          } else {
+            Err("expected text containing \"\{substring}\", got \"\{actual}\"")
+          }
+        })
+      },
+    )
   })
 }
 
 ///|
-/// Poll until the form control's `input_value` equals `expected`.
+/// Poll until the locator strictly resolves to one form control whose `input_value` equals `expected`.
 ///
-/// - **Extension**: retrying assertion helper in `opraying/playwright/Playwright`.
+/// - **Extension**: retrying strict assertion helper in `opraying/playwright/Playwright`.
 pub fn[R] Locator::expect_value(
   self : Locator,
   expected : String,
@@ -193,28 +214,29 @@ pub fn[R] Locator::expect_value(
   poll_ms~ : Int32 = 50,
 ) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R] {
   retry_until("expect_value", timeout_ms, poll_ms, fn(step_ms) {
-    @Effect.gen(g => {
-      if self.count().bind(g) == 0 {
-        Err("expected value \"\{expected}\" but locator matched 0 elements")
-      } else {
-        let actual = self
-          .first()
-          .input_value(options=@Model.TimeoutOptions::make(timeout=step_ms))
-          .bind(g)
-        if actual == expected {
-          Ok(())
-        } else {
-          Err("expected value \"\{expected}\", got \"\{actual}\"")
-        }
-      }
-    })
+    probe_single(
+      self,
+      "expected value \"\{expected}\" but locator matched 0 elements",
+      fn(loc) {
+        @Effect.gen(g => {
+          let actual = loc
+            .input_value(options=@Model.TimeoutOptions::make(timeout=step_ms))
+            .bind(g)
+          if actual == expected {
+            Ok(())
+          } else {
+            Err("expected value \"\{expected}\", got \"\{actual}\"")
+          }
+        })
+      },
+    )
   })
 }
 
 ///|
-/// Poll until attribute `name` equals `expected`.
+/// Poll until the locator strictly resolves to one element whose attribute `name` equals `expected`.
 ///
-/// - **Extension**: retrying assertion helper in `opraying/playwright/Playwright`.
+/// - **Extension**: retrying strict assertion helper in `opraying/playwright/Playwright`.
 pub fn[R] Locator::expect_attribute(
   self : Locator,
   name : String,
@@ -223,26 +245,27 @@ pub fn[R] Locator::expect_attribute(
   poll_ms~ : Int32 = 50,
 ) -> @Effect.Effect[Unit, @Errors.PlaywrightError, R] {
   retry_until("expect_attribute(\{name})", timeout_ms, poll_ms, fn(step_ms) {
-    @Effect.gen(g => {
-      if self.count().bind(g) == 0 {
-        Err("expected attribute \{name} but locator matched 0 elements")
-      } else {
-        let actual = self
-          .first()
-          .get_attribute(
-            name,
-            options=@Model.TimeoutOptions::make(timeout=step_ms),
-          )
-          .bind(g)
-        if actual == expected {
-          Ok(())
-        } else {
-          Err(
-            "expected attribute \{name}=\{opt_str_repr(expected)}, got \{opt_str_repr(actual)}",
-          )
-        }
-      }
-    })
+    probe_single(
+      self,
+      "expected attribute \{name} but locator matched 0 elements",
+      fn(loc) {
+        @Effect.gen(g => {
+          let actual = loc
+            .get_attribute(
+              name,
+              options=@Model.TimeoutOptions::make(timeout=step_ms),
+            )
+            .bind(g)
+          if actual == expected {
+            Ok(())
+          } else {
+            Err(
+              "expected attribute \{name}=\{opt_str_repr(expected)}, got \{opt_str_repr(actual)}",
+            )
+          }
+        })
+      },
+    )
   })
 }
 

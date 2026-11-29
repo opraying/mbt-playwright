@@ -2,6 +2,14 @@
 
 All notable changes to `opraying/playwright` are documented in this file.
 
+## v0.4.0 — 2026-11-29
+
+### Breaking
+- **Strict-mode assertions on `Locator::expect_*`**: Removed implicit `.first()` from `expect_visible`, `expect_hidden`, `expect_text`, `expect_contains_text`, `expect_value`, and `expect_attribute` (`Playwright/expect.mbt`). Locators resolving to multiple elements now fail with `"strict mode violation: locator resolved to N elements"` until disambiguated with `.first()` / `.nth(...)`.
+
+### Changed
+- **Dependency alignment**: Updated to `opraying/effect@0.7.0`.
+
 ## v0.3.2 — 2026-11-29
 
 ### Fixed
