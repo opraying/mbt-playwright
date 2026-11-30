@@ -1,18 +1,48 @@
 ///|
-async test "Headless Chromium: screenshot, cookies, wait_for_function/expect, route_scoped, and console_messages stream" {
-  let exec_path = match @Playwright.find_chromium_executable() {
-    Some(p) => p
-    None => abort("Chromium executable not found for Playwright E2E test")
+/// Engine under test: `PLAYWRIGHT_E2E_ENGINE=chromium|firefox|webkit` (default `chromium`).
+extern "js" fn e2e_engine_name() -> String =
+  #| () => (typeof process !== "undefined" && process.env.PLAYWRIGHT_E2E_ENGINE) || "chromium"
+
+///|
+/// Chromium is located with `find_chromium_executable`; Firefox and WebKit use the
+/// build `playwright-core` installed (`PLAYWRIGHT_BROWSERS_PATH` or its default cache).
+fn[RIn] e2e_browser_layer() -> @Effect.Layer[
+  @Effect.Provided[@Playwright.Browser],
+  @Errors.PlaywrightError,
+  RIn,
+] {
+  match e2e_engine_name() {
+    "chromium" => {
+      let exec_path = match @Playwright.find_chromium_executable() {
+        Some(p) => p
+        None => abort("Chromium executable not found for Playwright E2E test")
+      }
+      @Playwright.Browser::layer(
+        @Playwright.chromium(),
+        options=@Model.LaunchOptions::make(
+          headless=true,
+          executable_path=exec_path,
+          timeout=20000,
+        ),
+      )
+    }
+    "firefox" =>
+      @Playwright.Browser::layer(
+        @Playwright.firefox(),
+        options=@Model.LaunchOptions::make(headless=true, timeout=20000),
+      )
+    "webkit" =>
+      @Playwright.Browser::layer(
+        @Playwright.webkit(),
+        options=@Model.LaunchOptions::make(headless=true, timeout=20000),
+      )
+    other => abort("unknown PLAYWRIGHT_E2E_ENGINE: " + other)
   }
-  let launch = @Model.LaunchOptions::make(
-    headless=true,
-    executable_path=exec_path,
-    timeout=20000,
-  )
-  let browser_layer = @Playwright.Browser::layer(
-    @Playwright.chromium(),
-    options=launch,
-  )
+}
+
+///|
+async test "Headless browser: screenshot, cookies, wait_for_function/expect, route_scoped, and console_messages stream" {
+  let browser_layer = e2e_browser_layer()
   let body_html =
     #|<!doctype html><html><body>
     #|  <h1 id="title">Booting</h1>
@@ -134,20 +164,43 @@ async test "Headless Chromium: screenshot, cookies, wait_for_function/expect, ro
       page.locator("#title").expect_text("Ready").bind(rg)
       page.locator("#items li").expect_count(2).bind(rg)
       let items = page.locator("#items li").all_inner_texts().bind(rg)
+      // A multi-match locator fails on the first attempt (default 5s budget
+      // left untouched), as `Failure`, not as a `Timeout` after the retry window.
       let mut strict_msg = ""
+      let mut strict_is_failure = false
+      let strict_t0 = @ffi.now_ms()
       let _ = page
         .locator("#items li")
-        .expect_text("one", timeout_ms=200, poll_ms=20)
+        .expect_text("one")
         .catch_(fn(e) {
           strict_msg = e.message()
+          strict_is_failure = e is @Errors.PlaywrightError::Failure(..)
           @Effect.succeed(())
         })
         .bind(rg)
-      if !strict_msg.contains("strict mode violation") {
+      let strict_dt = @ffi.now_ms() - strict_t0
+      if !strict_msg.contains("strict mode violation") || !strict_is_failure {
         abort(
-          "expected strict mode violation on multi-match locator, got: " +
+          "expected strict mode violation Failure on multi-match locator, got: " +
           strict_msg,
         )
+      }
+      if strict_dt >= 2000.0 {
+        abort(
+          "strict mode violation must fail fast, took \{strict_dt.to_int()}ms",
+        )
+      }
+      let mut hidden_msg = ""
+      let _ = page
+        .locator("#items li")
+        .expect_hidden()
+        .catch_(fn(e) {
+          hidden_msg = e.message()
+          @Effect.succeed(())
+        })
+        .bind(rg)
+      if !hidden_msg.contains("strict mode violation") {
+        abort("expect_hidden must reject a multi-match locator: " + hidden_msg)
       }
       page.locator("#items li").first().expect_text("one").bind(rg)
 
@@ -223,18 +276,7 @@ async test "Playwright safety: failing route_scoped invokes on_error without cra
     Some(p) => assert_false(p.has_suffix("chrome-headless-shell"))
     None => ()
   }
-  let exec_path = match @Playwright.find_chromium_executable() {
-    Some(p) => p
-    None => abort("Chromium executable not found")
-  }
-  let browser_layer = @Playwright.Browser::layer(
-    @Playwright.chromium(),
-    options=@Model.LaunchOptions::make(
-      headless=true,
-      executable_path=exec_path,
-      timeout=20000,
-    ),
-  )
+  let browser_layer = e2e_browser_layer()
   let route_errors : Array[String] = []
   let html = "<!doctype html><html><body><h1 id=\"ok\">Hi</h1><script>window.__errStatus = 'none'; window.__runFetch = () => fetch('http://pw-fail.local/boom').then(() => { window.__errStatus = 'ok'; }).catch(() => { window.__errStatus = 'aborted'; });</script></body></html>"
   let prog : @Effect.Effect[

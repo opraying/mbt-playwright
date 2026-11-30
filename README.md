@@ -25,7 +25,7 @@ Upstream reference: [`@effect-x/playwright`](https://github.com/effect-anything/
 ./scripts/playwright-build.sh example
 ```
 
-`examples/app` prints `chromium`; `examples/page` and `Playwright/browser_e2e_test.mbt` launch a local Chromium binary via `@Playwright.find_chromium_executable()`. You can also set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` or install browsers with `npx playwright-core install chromium`.
+`examples/app` prints `chromium`; `examples/page` and `Playwright/browser_e2e_test.mbt` launch a local Chromium binary via `@Playwright.find_chromium_executable()`. You can also set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` or install browsers with `npx playwright-core install chromium`. The E2E test runs on another engine with `PLAYWRIGHT_E2E_ENGINE=firefox|webkit` after `npx playwright-core install firefox webkit`.
 
 ```moonbit
 let layer = @Playwright.Browser::layer(@Playwright.chromium(), options=launch)

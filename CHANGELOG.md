@@ -2,6 +2,14 @@
 
 All notable changes to `opraying/playwright` are documented in this file.
 
+## v0.4.1 — 2026-11-30
+
+### Fixed
+- **Strict mode violations fail immediately**: `Locator::expect_visible`, `expect_hidden`, `expect_text`, `expect_contains_text`, `expect_value`, and `expect_attribute` (`Playwright/expect.mbt`) no longer poll a multi-match locator until `timeout_ms`. They fail on the first attempt with `PlaywrightError::Failure(name="Error", message="expect failed [<label>]: strict mode violation: locator resolved to N elements")`, as upstream Playwright does. Before, the same condition surfaced as `PlaywrightError::Timeout` after the whole retry window (5 s by default). Strict mode violations raised by `playwright-core` itself inside a probe are not retried either.
+
+### Added
+- **Firefox and WebKit E2E**: `Playwright/browser_e2e_test.mbt` runs on the engine named by `PLAYWRIGHT_E2E_ENGINE` (`chromium` by default, `firefox`, `webkit`); Firefox and WebKit use the builds `playwright-core install` put under `PLAYWRIGHT_BROWSERS_PATH`.
+
 ## v0.4.0 — 2026-11-29
 
 ### Breaking

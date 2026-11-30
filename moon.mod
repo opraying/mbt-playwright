@@ -5,7 +5,7 @@
 
 name = "opraying/playwright"
 
-version = "0.4.0"
+version = "0.4.1"
 
 repository = "https://github.com/opraying/mbt-playwright"
 

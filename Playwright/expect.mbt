@@ -12,6 +12,28 @@ fn is_selector_syntax_error(name : String, message : String) -> Bool {
 }
 
 ///|
+/// Playwright reports a locator that resolves to several elements as
+/// `Error: strict mode violation: ...` and does not retry it.
+fn is_strict_mode_violation(message : String) -> Bool {
+  message.contains("strict mode violation")
+}
+
+///|
+fn[R] strict_mode_violation(
+  n : Int32,
+) -> @Effect.Effect[Result[Unit, String], @Errors.PlaywrightError, R] {
+  @Effect.fail(
+    @Errors.PlaywrightError::Failure(
+      name="Error",
+      message="strict mode violation: locator resolved to \{n} elements",
+    ),
+  )
+}
+
+///|
+/// Retry `probe` until it returns `Ok` or `timeout_ms` of wall-clock time passed.
+/// Selector syntax errors and strict mode violations are not retried: they fail
+/// on the first attempt, as upstream Playwright does.
 fn[R] retry_until(
   label : String,
   timeout_ms : Int32,
@@ -35,6 +57,13 @@ fn[R] retry_until(
           @Errors.PlaywrightError::Failure(name~, message~) =>
             if is_selector_syntax_error(name, message) {
               @Effect.fail(err)
+            } else if is_strict_mode_violation(message) {
+              @Effect.fail(
+                @Errors.PlaywrightError::Failure(
+                  name~,
+                  message="expect failed [\{label}]: \{message}",
+                ),
+              )
             } else {
               @Effect.succeed(Err(message))
             }
@@ -81,7 +110,7 @@ fn[R] probe_single(
     if n == 0 {
       Err(missing_msg)
     } else if n > 1 {
-      Err("strict mode violation: locator resolved to \{n} elements")
+      strict_mode_violation(n).bind(g)
     } else {
       check(loc).bind(g)
     }
@@ -128,7 +157,7 @@ pub fn[R] Locator::expect_hidden(
       if n == 0 {
         Ok(())
       } else if n > 1 {
-        Err("strict mode violation: locator resolved to \{n} elements")
+        strict_mode_violation(n).bind(g)
       } else {
         let visible = self
           .is_visible(options=@Model.TimeoutOptions::make(timeout=step_ms))
