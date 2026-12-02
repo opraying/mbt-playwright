@@ -10,9 +10,9 @@
 //
 // Usage: node scripts/gen-playwright.mjs [--check]
 import { spawnSync } from "node:child_process"
-import { readFileSync, rmSync, writeFileSync } from "node:fs"
+import { lstatSync, mkdirSync, readFileSync, readlinkSync, rmSync, symlinkSync, unlinkSync, writeFileSync } from "node:fs"
 import { homedir } from "node:os"
-import { join } from "node:path"
+import { dirname, join, relative } from "node:path"
 import { enumTypes, optionTypes } from "./options.mjs"
 import { groups, handles } from "./surface.mjs"
 
@@ -52,7 +52,18 @@ const write = (path, text) => {
     console.error("gen-playwright: " + path + " is stale")
     process.exit(1)
   }
-  writeFileSync(path, text)
+  const relOut = relative(root, path)
+  const genPath = join(root, "generated", relOut)
+  mkdirSync(dirname(genPath), { recursive: true })
+  writeFileSync(genPath, text)
+  const relTarget = relative(dirname(path), genPath)
+  let okLink = false
+  try {
+    const st = lstatSync(path)
+    if (st.isSymbolicLink() && readlinkSync(path) === relTarget) okLink = true
+    else unlinkSync(path)
+  } catch {}
+  if (!okLink) symlinkSync(relTarget, path)
   return true
 }
 

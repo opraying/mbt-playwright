@@ -1,0 +1,1 @@
+../generated/Playwright/locator.generated.mbt

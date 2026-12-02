@@ -10,9 +10,9 @@ scratchpad/
 
 # `pkg.generated.mbti` is tracked: `moon check` writes the public interface, and
 # the diff is the API review. Do not edit those files by hand.
-# Generated bindings (`*.generated.mbt`) stay out of git. `./scripts/playwright-build.sh
-# generate` recreates them. `moon package` uses .moonignore and ships them.
-**/*.generated.mbt
+# Generated bindings live in the `generated/` git submodule (`opraying/mbt-generated`,
+# branch `playwright`). Package-level `<Pkg>/*.generated.mbt` are relative symlinks
+# into `../generated/<Pkg>/...` and ARE tracked by git.
 
 # Example bundles for TypeScript (`./scripts/agent-build.sh example`).
 /examples/*/dist/

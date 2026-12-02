@@ -1,0 +1,1 @@
+../generated/Playwright/console.generated.mbt

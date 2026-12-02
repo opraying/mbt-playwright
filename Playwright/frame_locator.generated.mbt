@@ -1,0 +1,1 @@
+../generated/Playwright/frame_locator.generated.mbt
