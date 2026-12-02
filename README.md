@@ -1,35 +1,43 @@
 # opraying/playwright
 
-Effect-style [Playwright](https://playwright.dev/) for MoonBit. MoonBit compiles to JavaScript and calls `playwright-core`. `Effect`, `Layer`, and `Schema` come from `opraying/effect`.
+Playwright for MoonBit. MoonBit compiles to JavaScript and calls `playwright-core`. `Effect`, `Layer`, and `Schema` come from `opraying/effect`.
 
-Upstream reference: [`@effect-x/playwright`](https://github.com/effect-anything/pkgs/tree/main/packages/playwright) (the earlier Effect wrapper). This module does not mirror that wrapper one to one.
+A program has one browser and many pages. `Browser` and `BrowserContext` are services. `Page`, `Frame`, `Locator`, and the input devices are values.
 
-## Shape
+## Scripts
 
-| Piece | What it is |
-| --- | --- |
-| `Errors` | `PlaywrightError` suberror: `Timeout`, `Closed`, `Navigation`, `Failure` |
-| `Model` | Option structs (`LaunchOptions`, `ScreenshotOptions`, `Cookie`, `RouteFulfillOptions`, …) and enums (`WaitUntil`, `ScreenshotType`, `SameSite`, …) |
-| `Playwright` | Handles (`Browser`, `Page`, `Locator`, `Route`, `ConsoleMessage`, …), methods, retrying `expect_*` assertions, scoped routing, and event streams |
+`./scripts/playwright-build.sh` is the entry point: `generate`, `check`, and `test`. `./scripts/ci.sh` is the full gate. `./scripts/new-app.sh` scaffolds an example. Commands and invariants are in `AGENTS.md`.
 
-`Browser` and `BrowserContext` are the only Effect services. A page, frame, locator, request, or input device is a value. `Browser::layer` launches a browser and closes it with the layer scope.
+## Design
 
-`Page`, `Frame`, and `Locator` cannot be separate MoonBit packages: methods live in the package that defines the type, and those types refer to each other.
+The shape follows Playwright's handle model. Options are MoonBit structs in `Model`, and their encoders omit `None`. The method list lives in `scripts/surface.mjs`; generated bindings are not edited by hand. The runtime pin lives in the repository `package.json`.
 
-## Quick start
+## Example
 
-```bash
-./scripts/playwright-build.sh setup
-./scripts/playwright-build.sh generate
-./scripts/playwright-build.sh check
-./scripts/playwright-build.sh example
-```
-
-`examples/app` prints `chromium`; `examples/page` and `Playwright/browser_e2e_test.mbt` launch a local Chromium binary via `@Playwright.find_chromium_executable()`. You can also set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` or install browsers with `npx playwright-core install chromium`. The E2E test runs on another engine with `PLAYWRIGHT_E2E_ENGINE=firefox|webkit` after `npx playwright-core install firefox webkit`.
+`examples/app` does not launch a browser. It names the three engines and builds the launch options:
 
 ```moonbit
-let layer = @Playwright.Browser::layer(@Playwright.chromium(), options=launch)
-let page = @Playwright.browser().flat_map(fn(browser) { browser.new_page_scoped() })
+fn main {
+  let engines = [
+    @Playwright.chromium(),
+    @Playwright.firefox(),
+    @Playwright.webkit(),
+  ]
+  let names = engines.map(fn(engine) { engine.name() }).join(",")
+  let launch = @Model.LaunchOptions::make(headless=true, timeout=15000)
+  println("engines=\{names}")
+  ignore(launch)
+}
 ```
 
-License: Apache-2.0.
+`examples/page` launches Chromium, opens a page, and uses a locator. `examples/fail` is the error path. Set `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`, or install browsers with `playwright-core`, before the end-to-end example.
+
+## Handles and services
+
+Do not turn `Page` or `Locator` into a service: a test creates many of them. Pass `Model` structs instead of raw Playwright option objects. Keep the handle types in one MoonBit package, because the types refer to each other.
+
+## License
+
+Apache-2.0. Copyright the opraying contributors.
+
+Playwright is Apache-2.0, copyright Microsoft.
