@@ -36,6 +36,15 @@ fn main {
 
 Do not turn `Page` or `Locator` into a service: a test creates many of them. Pass `Model` structs instead of raw Playwright option objects. Keep the handle types in one MoonBit package, because the types refer to each other.
 
+## Hand-written sources
+
+Package `*.generated.mbt` files are generated bindings linked from the [`generated/`](generated/) submodule (`opraying/mbt-generated`, branch `playwright`). Focus edits on the hand-written core, overlays, and generator:
+
+- Pure hand-written package: [Errors/](Errors/).
+- Hand-written overlays (non-`*.generated.mbt` files): [Playwright/](Playwright/) (`cookies.mbt`, `events.mbt`, `executable.mbt`, `expect.mbt`, `layer.mbt`, `playwright.mbt`).
+- Generator & surface specs: [`scripts/gen-playwright.mjs`](scripts/gen-playwright.mjs), [`scripts/surface.mjs`](scripts/surface.mjs), [`scripts/options.mjs`](scripts/options.mjs), [`scripts/TRANSLATOR.md`](scripts/TRANSLATOR.md).
+- Build/CI scripts: [`scripts/playwright-build.sh`](scripts/playwright-build.sh), [`scripts/ci.sh`](scripts/ci.sh), [`package.json`](package.json).
+
 ## License
 
 Apache-2.0. Copyright the opraying contributors.
