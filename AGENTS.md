@@ -40,5 +40,6 @@ Effect-style Playwright for MoonBit (`opraying/playwright`, `js` target) built o
 ## Guardrails
 
 - **Write-if-changed**: `gen-playwright.mjs` writes `generated/<Pkg>/*.generated.mbt` only when formatted content differs and preserves symlinks so warm `moon check` stays incremental.
+- **moonfmt is canonical**: `playwright-build.sh generate` ends with `scripts/check-fmt.sh write`, so `generated/**/*.generated.mbt` and every `moon.pkg` it rewrites are moonfmt output; `check-fmt.sh` (CI step 2b) checks them too.
 - **Surface-driven generation**: `scripts/surface.mjs` is the method list — add a row there instead of a hand-written wrapper.
 - **Regression check**: After modifying build or generator scripts, run `../../mbt-platforms/verify-script-ux.sh` and `../../mbt-platforms/bench-platforms.py --only playwright`.
