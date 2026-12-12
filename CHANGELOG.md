@@ -1,5 +1,24 @@
 # Changelog
 
+## [0.4.2] - 2026-12-12
+
+_Changes since `b4e005a59f6d2fa0c8c02c27cd88e923ceb8b5b8`_
+
+### Bug Fixes
+
+- fix(package): ship only packages and standard docs (#2) (`5ba00d0`)
+
+### Other Changes
+
+- ci: source the local registry env.sh when present (`e009d90`)
+- build: moonfmt output is canonical for generated code (`fe5956a`)
+- chore: bump opraying/effect to latest local version (`42019ab`)
+- docs: update BUILD.md effect dependency to opraying/effect@0.7.0 (`cfbbf32`)
+- docs: unify AGENTS.md to standard mbt-* template (`ed7ce53`)
+- docs: add Hand-written sources map to README (`bef6bd2`)
+- chore: manage generated bindings via mbt-generated submodule and tracked symlinks (`4effdb1`)
+- docs: rewrite the README around scripts, design, and an example (`3a53d04`)
+
 ## [0.4.1] - 2026-12-12
 
 _Changes since `b4e005a59f6d2fa0c8c02c27cd88e923ceb8b5b8`_
@@ -74,4 +93,5 @@ All notable changes to `opraying/playwright` are documented in this file.
 
 ### Added
 - Initial Playwright handle surface (`BrowserType`, `Browser`, `BrowserContext`, `Page`, `Frame`, `FrameLocator`, `Locator`, `Keyboard`, `Mouse`, `Touchscreen`, `Clock`, `Tracing`, `Request`, `Response`, `Dialog`, `Download`, `FileChooser`), typed `Model` options/enums, and `Browser::layer` / `BrowserContext::layer`.
+
 
